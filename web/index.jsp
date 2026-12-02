@@ -29,7 +29,7 @@
             <div class="mb-4">
                 <span class="eyebrow">Acceso institucional</span>
                 <h2>Iniciar sesión</h2>
-                <p class="text-secondary mb-0">Acceso institucional pendiente de integración con MySQL.</p>
+                <p class="text-secondary mb-0">El núcleo institucional privado está disponible desde este equipo. La demo sigue independiente.</p>
                 <a class="btn btn-primary w-100 mt-3" href="${pageContext.request.contextPath}/demo/inicio">Explorar demostración sin credenciales →</a>
                 <p class="form-hint mt-2">Modo demostración · Solo datos ficticios · Sin persistencia</p>
             </div>
@@ -47,7 +47,7 @@
                     <label class="form-label">Contraseña</label>
                     <div class="input-icon"><svg class="icono icono-lock" aria-hidden="true"><use href="${pageContext.request.contextPath}/assets/img/iconos.svg#icon-lock"></use></svg><input type="password" name="clave" disabled id="clave" class="form-control" maxlength="100" required><button type="button" class="show-password" data-password="clave" aria-label="Mostrar contraseña"><svg class="icono icono-visibility" aria-hidden="true"><use href="${pageContext.request.contextPath}/assets/img/iconos.svg#icon-visibility"></use></svg></button></div>
                 </div>
-                <button type="submit" disabled class="btn btn-light btn-lg w-100">Acceso institucional no habilitado</button>
+                <a class="btn btn-light btn-lg w-100" href="${pageContext.request.contextPath}/institucional/login">Abrir acceso institucional privado</a>
             </form>
         </section>
     </main>

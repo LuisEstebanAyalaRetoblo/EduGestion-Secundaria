@@ -4,6 +4,20 @@ Sistema web académico para educación secundaria, desarrollado para Integrador 
 
 > La demo utiliza únicamente datos ficticios. No representa un sistema listo para producción ni implementa todavía la base `educagestion` o el modelo propuesto de 37 tablas.
 
+## Núcleo institucional privado en desarrollo local
+
+Se ha añadido un núcleo real en `/WebEducativa/institucional/login`: registro de personas, cuentas de estudiante/docente, PBKDF2, cambio obligatorio, roles, transacciones y auditoría. Está separado de la demo y restringido a localhost. **La configuración de MySQL y la ejecución de las pruebas persistentes requieren completar el inicializador administrativo local**; no se afirma que el flujo completo esté validado mientras esa intervención esté pendiente.
+
+- [Arquitectura, migración, seguridad y Windows](docs/IDENTIDAD_REAL.md).
+- [Pruebas realizadas y pendientes](docs/PRUEBAS_IDENTIDAD.md).
+- Migración de ocho tablas: `db/migrations/V001__identidad.sql`; sin cuentas ni contraseñas predeterminadas.
+- Compilación: targets `identity-classes`, `identity-test` y `war`.
+- La cuenta root nunca se usa como cuenta operativa. Configuración privada fuera del repositorio.
+- No se amplía el túnel público a rutas reales. Las rutas antiguas `/app/*` y `/login` siguen bloqueadas.
+- La base se crea solo si está nueva o vacía; no se sobrescriben tablas ni datos existentes.
+
+Esta modificación local no se publica automáticamente en GitHub. El estado de la demo descrito a continuación continúa siendo independiente de MySQL.
+
 ## Abrir la demostración
 
 Con GlassFish iniciado y el WAR desplegado:
@@ -178,3 +192,7 @@ Bootstrap 5.3.3 conserva su licencia en `web/assets/vendor/bootstrap/LICENSE`. E
 ![Calificaciones y recuperación provisional de muestra](docs/screenshots/calificaciones.png)
 
 [Vista móvil a 390 px](docs/screenshots/movil.png). Capturadas en Chrome headless contra el WAR desplegado localmente.
+
+### Validación local de identidad
+
+Inicialización y pruebas JDBC/HTTP completadas en macOS: 116 comprobaciones de integración y persistencia tras reiniciar GlassFish. Acceso privado: `http://127.0.0.1:8080/WebEducativa/institucional/login`. La cuenta inicial elegida por el propietario requiere cambio de contraseña; no se publican credenciales. Datos sintéticos TEST de pruebas conservados con cuentas inactivas. Véase `docs/PRUEBAS_IDENTIDAD.md` para alcance y limitaciones; Windows no probado.

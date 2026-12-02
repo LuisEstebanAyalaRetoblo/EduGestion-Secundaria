@@ -1,0 +1,51 @@
+package Institucional;
+
+import java.io.IOException;
+import java.security.MessageDigest;
+import java.nio.charset.StandardCharsets;
+import java.sql.SQLException;
+import javax.servlet.*;
+import javax.servlet.annotation.WebFilter;
+import javax.servlet.http.*;
+
+/** Frontera privada: localhost, lista cerrada de rutas, sesión revalidada y CSRF. */
+@WebFilter("/institucional/*")
+public class InstitutionFilter implements Filter {
+    private final CoreService service=new CoreService();
+    @Override public void init(FilterConfig c){ }
+    /** Rechaza roles desconocidos y operaciones ajenas antes de invocar el controlador. */
+    @Override public void doFilter(ServletRequest raw,ServletResponse output,FilterChain chain)throws IOException,ServletException {
+        raw.setCharacterEncoding("UTF-8");
+        HttpServletRequest req=(HttpServletRequest)raw;HttpServletResponse res=(HttpServletResponse)output;
+        res.setHeader("Cache-Control","no-store, max-age=0");res.setHeader("Pragma","no-cache");res.setHeader("X-Robots-Tag","noindex, nofollow");
+        String host=req.getHeader("Host");
+        boolean local="127.0.0.1".equals(req.getRemoteAddr()) || "0:0:0:0:0:0:0:1".equals(req.getRemoteAddr()) || "::1".equals(req.getRemoteAddr());
+        if(!local || host==null || !host.matches("(?:localhost|127\\.0\\.0\\.1)(?::[0-9]+)?") || req.getHeader("Forwarded")!=null || req.getHeader("X-Forwarded-For")!=null){res.sendError(403);return;}
+        String path=req.getRequestURI().substring(req.getContextPath().length());
+        if(!path.matches("/institucional/(?:login|panel|estudiantes|docentes|clave|salir|restablecer)")){res.sendError(404);return;}
+        if(!"GET".equals(req.getMethod()) && !"POST".equals(req.getMethod())){res.setHeader("Allow","GET, POST");res.sendError(405);return;}
+        if((path.endsWith("/salir") || path.endsWith("/restablecer")) && !"POST".equals(req.getMethod())){res.sendError(405);return;}
+        if(req.getQueryString()!=null){res.sendError(400);return;}
+        if(req.getContentLengthLong()>16384){res.sendError(413);return;}
+        HttpSession session=req.getSession(true);
+        if(session.getAttribute("csrfReal")==null)session.setAttribute("csrfReal",Passwords.temporal());
+        cookie(req,res,session.getId(),false);
+        if("POST".equals(req.getMethod())){
+            String sent=req.getParameter("csrf"),expected=(String)session.getAttribute("csrfReal");
+            if(sent==null || !MessageDigest.isEqual(expected.getBytes(StandardCharsets.UTF_8),sent.getBytes(StandardCharsets.UTF_8))){res.sendError(403,"Formulario vencido. Recarga la pantalla.");return;}
+        }
+        Cuenta cuenta=(Cuenta)session.getAttribute("cuentaReal");
+        try {
+            if(cuenta!=null){Cuenta live=service.vigente(cuenta.getId());if(live==null || live.getVersion()!=cuenta.getVersion()){session.invalidate();cookie(req,res,"",true);res.sendRedirect(req.getContextPath()+"/institucional/login");return;}cuenta=live;session.setAttribute("cuentaReal",live);}
+            if(!path.endsWith("/login") && cuenta==null){res.sendRedirect(req.getContextPath()+"/institucional/login");return;}
+            if(cuenta!=null && cuenta.isCambio() && !path.endsWith("/clave") && !path.endsWith("/salir")){res.sendRedirect(req.getContextPath()+"/institucional/clave");return;}
+            if(cuenta!=null && (path.endsWith("/estudiantes") || path.endsWith("/docentes") || path.endsWith("/restablecer")) && !"DIRECTOR".equals(cuenta.getRol())){res.sendError(403);return;}
+            req.setAttribute("cuenta",cuenta);req.setAttribute("csrf",session.getAttribute("csrfReal"));chain.doFilter(req,res);
+        }catch(SQLException e){res.setStatus(503);res.setContentType("text/plain;charset=UTF-8");res.getWriter().write("Servicio institucional no disponible. La demo permanece independiente.");}
+    }
+    /** Cookie de sesión explícita: sin transporte por URL; Secure solo en HTTPS directo. */
+    public static void cookie(HttpServletRequest req,HttpServletResponse res,String id,boolean expire){
+        res.setHeader("Set-Cookie","JSESSIONID="+id+"; Path="+req.getContextPath()+"; HttpOnly; SameSite=Strict"+(req.isSecure()?"; Secure":"")+(expire?"; Max-Age=0":""));
+    }
+    @Override public void destroy(){ }
+}

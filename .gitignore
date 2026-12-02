@@ -63,3 +63,8 @@ Desktop.ini
 *.docx
 *.doc
 *.pdf
+
+# Configuración privada del núcleo institucional
+/config/database.properties
+*.private.properties
+*.jceks

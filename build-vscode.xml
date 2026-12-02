@@ -42,6 +42,37 @@
         <echo>Dependencias basicas verificadas. No prueba MySQL, la version exacta de GlassFish ni el funcionamiento de las JSP.</echo>
     </target>
 
+    <target name="identity-classes" depends="verify" description="Compila el inicializador privado; no ejecuta SQL.">
+        <mkdir dir=".dev-build/identity-classes"/>
+        <javac srcdir="src/java" destdir=".dev-build/identity-classes" includes="Institucional/**" source="1.8" target="1.8" encoding="UTF-8" includeantruntime="false" fork="true" executable="${javac.path}">
+            <classpath><pathelement location="${glassfish.home}/modules/javax.servlet-api.jar"/></classpath>
+        </javac>
+    </target>
+
+    <target name="identity-test" depends="identity-classes" description="Pruebas unitarias de identidad sin MySQL.">
+        <mkdir dir=".dev-build/identity-test"/>
+        <javac srcdir="tests/java" destdir=".dev-build/identity-test" includes="Institucional/CoreUnitTest.java" source="1.8" target="1.8" encoding="UTF-8" includeantruntime="false" fork="true" executable="${javac.path}">
+            <classpath><pathelement location=".dev-build/identity-classes"/></classpath>
+        </javac>
+        <java classname="Institucional.CoreUnitTest" fork="true" failonerror="true" jvm="${jdk.home}/bin/java">
+            <classpath><pathelement location=".dev-build/identity-classes"/><pathelement location=".dev-build/identity-test"/></classpath>
+        </java>
+    </target>
+
+    <target name="identity-integration" depends="identity-classes" description="Pruebas locales con registros TEST persistidos e inactivados al finalizar.">
+        <fail message="Revisar el alcance y pasar -Didentity.integration.confirm=true para crear registros TEST en MySQL.">
+            <condition><not><equals arg1="${identity.integration.confirm}" arg2="true"/></not></condition>
+        </fail>
+        <mkdir dir=".dev-build/identity-test"/>
+        <javac srcdir="tests/java" destdir=".dev-build/identity-test" includes="Institucional/CoreIntegrationTest.java" source="1.8" target="1.8" encoding="UTF-8" includeantruntime="false" fork="true" executable="${javac.path}">
+            <classpath><pathelement location=".dev-build/identity-classes"/></classpath>
+        </javac>
+        <java classname="Institucional.CoreIntegrationTest" fork="true" failonerror="true" jvm="${jdk.home}/bin/java">
+            <classpath><pathelement location=".dev-build/identity-classes"/><pathelement location=".dev-build/identity-test"/><pathelement location="${mysql.connector.jar}"/></classpath>
+            <arg value="--run"/><arg value="${java.io.tmpdir}/edugestion-identity-test.properties"/>
+        </java>
+    </target>
+
     <target name="demo-test" depends="verify" description="Comprueba datos de muestra sin iniciar servicios ni conectar a MySQL.">
         <mkdir dir=".dev-build/demo-test"/>
         <javac destdir=".dev-build/demo-test" includes="Demo/DatosDemo.java,Demo/DatosDemoTest.java"
