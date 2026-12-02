@@ -200,6 +200,21 @@ public final class OperacionesService{
   if(approve){Map<String,Object> annual=d.one(c,"SELECT * FROM resultados_anuales WHERE id=? FOR UPDATE",n(r,"id_anual"));anualHist(c,a,annual,reason);int grade=Promedios.recuperar(String.valueOf(r.get("modalidad")),n(annual,"oficial_original"),b(r.get("nota")));d.update(c,"UPDATE resultados_anuales SET definitiva=?,revision=revision+1 WHERE id=?",grade,n(annual,"id"));}
   d.update(c,"UPDATE recuperaciones_anuales SET estado=?,resolucion=? WHERE id=?",approve?"APROBADA":"RECHAZADA",reason,id);return id;
  }
+ /** Resumen reutilizable para paneles/reportes: cálculo publicado compartido, sin escrituras. */
+ public List<Map<String,Object>> resumenActa(Connection c,int actor,int actaId)throws SQLException{
+  Cuenta a=cuenta(c,actor);Map<String,Object> ac=acta(c,a,actaId,false);boolean student="ESTUDIANTE".equals(a.getRol());
+  Map<String,Object> meta=d.one(c,"SELECT o.id id_oferta,o.id_curso,s.id_grado,s.id id_seccion,s.nombre seccion,y.id id_anio,y.anio,cu.nombre curso,t.id id_trimestre,t.numero trimestre,(SELECT ad.id_docente FROM asignaciones_docentes ad WHERE ad.id_oferta=o.id AND ad.fin IS NULL LIMIT 1) id_docente FROM ofertas_academicas o JOIN secciones s ON s.id=o.id_seccion JOIN anios_escolares y ON y.id=s.id_anio JOIN cursos cu ON cu.id=o.id_curso JOIN trimestres t ON t.id=? WHERE o.id=?",n(ac,"id_trimestre"),n(ac,"id_oferta"));
+  List<Map<String,Object>> result=new ArrayList<>();Map<String,BigDecimal> weights=pesos(c,ac);
+  for(Map<String,Object> st:roster(c,ac)){
+   int mat=n(st,"id");Map<String,Object> identity=d.one(c,"SELECT e.id id_estudiante,e.id_usuario FROM estudiantes e JOIN matriculas m ON m.id_estudiante=e.id WHERE m.id=?",mat);if(student&&n(identity,"id_usuario")!=actor)continue;
+   Map<String,Object> row=new LinkedHashMap<>(meta);row.putAll(st);row.putAll(identity);row.remove("id_usuario");row.put("id_matricula",mat);row.put("id_acta",actaId);row.put("estado_acta",ac.get("estado"));
+   List<Map<String,Object>> published=notas(c,actaId,mat,true);int pending=0;for(Map<String,Object> note:published)if(note.get("nota")==null)pending++;
+   row.put("notas",published);row.put("evaluaciones",published.size());row.put("pendientes",pending);row.put("promedio_provisional",Promedios.visible(Promedios.calcular(weights,items(published))));
+   row.put("tipo","CERRADO".equals(ac.get("estado"))?"OFICIAL":"PROVISIONAL");List<Map<String,Object>> official=d.rows(c,"SELECT oficial,promedio_visible FROM resultados_trimestrales WHERE id_acta=? AND id_matricula=?",actaId,mat);if(!official.isEmpty())row.putAll(official.get(0));
+   if(!student){int drafts=0,missing=0;for(Map<String,Object> note:notas(c,actaId,mat,false)){if(note.get("nota")==null)missing++;else if(!"1".equals(String.valueOf(note.get("publicada"))))drafts++;}row.put("borradores",drafts);row.put("sin_calificar",missing);}
+   result.add(row);
+  }return result;
+ }
  public Map<String,Object> consultar(int actor,int selectedActa,int selectedSession,Map<String,String> simulation)throws SQLException{
   try(Connection c=Database.open()){
    Cuenta a=cuenta(c,actor);Map<String,Object> data=new LinkedHashMap<>();String role=a.getRol();boolean director="DIRECTOR".equals(role),student="ESTUDIANTE".equals(role);
@@ -222,7 +237,7 @@ public final class OperacionesService{
    List<Map<String,Object>> history=d.rows(c,"SELECT ast.id,ast.estado,ast.motivo,ss.id id_sesion,ss.fecha,e.codigo,c.nombre curso,t.numero,y.anio,s.id_grado,s.nombre seccion FROM asistencias_clase ast JOIN sesiones_asistencia ss ON ss.id=ast.id_sesion JOIN horarios_clase h ON h.id=ss.id_horario JOIN asignaciones_docentes ad ON ad.id=h.id_asignacion JOIN ofertas_academicas o ON o.id=ad.id_oferta JOIN cursos c ON c.id=o.id_curso JOIN secciones s ON s.id=o.id_seccion JOIN trimestres t ON t.id=ss.id_trimestre JOIN anios_escolares y ON y.id=t.id_anio JOIN matriculas m ON m.id=ast.id_matricula JOIN estudiantes e ON e.id=m.id_estudiante WHERE "+attendanceScope+" ORDER BY ss.fecha DESC,ast.id",actorArg);data.put("historial_asistencia",history);Map<Integer,Map<String,Object>> sessions=new LinkedHashMap<>();for(Map<String,Object> h:history)sessions.putIfAbsent(n(h,"id_sesion"),h);data.put("sesiones",new ArrayList<>(sessions.values()));
    int present=0,tardy=0,absent=0,justified=0,pending=0;for(Map<String,Object> row:history){String state=String.valueOf(row.get("estado"));if("PRESENTE".equals(state))present++;else if("TARDANZA".equals(state))tardy++;else if("AUSENTE".equals(state))absent++;else if("JUSTIFICADO".equals(state))justified++;else pending++;}
    data.put("presentes",present);data.put("tardanzas",tardy);data.put("ausentes",absent);data.put("justificados",justified);data.put("pendientes",pending);int denominator=present+tardy+absent;
-   data.put("porcentaje_asistencia",denominator==0?"Sin registros computables":BigDecimal.valueOf((present+tardy)*100L).divide(BigDecimal.valueOf(denominator),2,RoundingMode.HALF_UP).toPlainString()+" %");
+   data.put("porcentaje_asistencia",denominator==0?"Sin registros computables":Promedios.porcentajeAsistencia(present,tardy,absent).toPlainString()+" %");
    if(selectedActa>0){
     Map<String,Object> ac=acta(c,a,selectedActa,false);data.put("acta",ac);Map<String,BigDecimal> weights=pesos(c,ac);data.put("pesos_acta",weights);
     List<Map<String,Object>> students=roster(c,ac);List<Map<String,Object>> publicRows=new ArrayList<>();

@@ -15,6 +15,7 @@ public class InstitutionServlet extends HttpServlet {
     @Override protected void doGet(HttpServletRequest req,HttpServletResponse res)throws ServletException,IOException {
         String page=req.getPathInfo().substring(1);Cuenta cuenta=(Cuenta)req.getAttribute("cuenta");
         try{
+            if("panel".equals(page)){req.getRequestDispatcher("/institucional/portal/panel").forward(req,res);return;}
             if("login".equals(page) && cuenta!=null){res.sendRedirect(req.getContextPath()+"/institucional/panel");return;}
             if("estudiantes".equals(page) || "docentes".equals(page))req.setAttribute("registros",service.listar(cuenta.getId(),"docentes".equals(page)?"DOCENTE":"ESTUDIANTE"));
             if("panel".equals(page) && "DIRECTOR".equals(cuenta.getRol())){

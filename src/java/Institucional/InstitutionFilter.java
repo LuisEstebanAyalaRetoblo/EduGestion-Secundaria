@@ -22,7 +22,7 @@ public class InstitutionFilter implements Filter {
         boolean local="127.0.0.1".equals(req.getRemoteAddr()) || "0:0:0:0:0:0:0:1".equals(req.getRemoteAddr()) || "::1".equals(req.getRemoteAddr());
         if(!local || host==null || !host.matches("(?:localhost|127\\.0\\.0\\.1)(?::[0-9]+)?") || req.getHeader("Forwarded")!=null || req.getHeader("X-Forwarded-For")!=null){res.sendError(403);return;}
         String path=req.getRequestURI().substring(req.getContextPath().length());
-        if(!path.matches("/institucional/(?:login|panel|estudiantes|docentes|clave|salir|restablecer|operaciones/(?:horarios|rubrica|evaluaciones|calificaciones|asistencia|solicitudes|resultados|recuperaciones)|academico/(?:configuracion|secciones|cursos|ofertas|apoderados|matriculas|asignaciones|tutorias|fichas))")){res.sendError(404);return;}
+        if(!path.matches("/institucional/(?:login|panel|estudiantes|docentes|clave|salir|restablecer|portal/(?:panel|comunicados|reportes|boleta|configuracion)|operaciones/(?:horarios|rubrica|evaluaciones|calificaciones|asistencia|solicitudes|resultados|recuperaciones)|academico/(?:configuracion|secciones|cursos|ofertas|apoderados|matriculas|asignaciones|tutorias|fichas))")){res.sendError(404);return;}
         if(!"GET".equals(req.getMethod()) && !"POST".equals(req.getMethod())){res.setHeader("Allow","GET, POST");res.sendError(405);return;}
         if((path.endsWith("/salir") || path.endsWith("/restablecer")) && !"POST".equals(req.getMethod())){res.sendError(405);return;}
         if(req.getQueryString()!=null){
@@ -31,7 +31,7 @@ public class InstitutionFilter implements Filter {
             }
             res.sendError(400);return;
         }
-        if(req.getContentLengthLong()>16384){res.sendError(413);return;}
+        if(req.getContentLengthLong()>(path.equals("/institucional/portal/comunicados")?131072:16384)){res.sendError(413);return;}
         HttpSession session=req.getSession(true);
         if(session.getAttribute("csrfReal")==null)session.setAttribute("csrfReal",Passwords.temporal());
         cookie(req,res,session.getId(),false);
@@ -45,6 +45,7 @@ public class InstitutionFilter implements Filter {
             if(!path.endsWith("/login") && cuenta==null){res.sendRedirect(req.getContextPath()+"/institucional/login");return;}
             if(cuenta!=null && cuenta.isCambio() && !path.endsWith("/clave") && !path.endsWith("/salir")){res.sendRedirect(req.getContextPath()+"/institucional/clave");return;}
             if(cuenta!=null && (path.endsWith("/estudiantes") || path.endsWith("/docentes") || path.endsWith("/restablecer") || path.contains("/academico/")) && !"DIRECTOR".equals(cuenta.getRol())){res.sendError(403);return;}
+            if(cuenta!=null)req.setAttribute("institucion",new PortalService().configuracion());
             req.setAttribute("cuenta",cuenta);req.setAttribute("csrf",session.getAttribute("csrfReal"));chain.doFilter(req,res);
         }catch(SQLException e){res.setStatus(503);res.setContentType("text/plain;charset=UTF-8");res.getWriter().write("Servicio institucional no disponible. La demo permanece independiente.");}
     }

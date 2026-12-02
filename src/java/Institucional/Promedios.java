@@ -20,6 +20,7 @@ public final class Promedios{
             if(count>0)total=total.add(sum.divide(BigDecimal.valueOf(count),18,RoundingMode.HALF_UP).multiply(w.getValue()).movePointLeft(2));
         }return total.setScale(16,RoundingMode.HALF_UP);
     }
+    public static BigDecimal porcentajeAsistencia(int presentes,int tardanzas,int ausentes){int denominator=presentes+tardanzas+ausentes;return denominator==0?null:BigDecimal.valueOf((presentes+tardanzas)*100L).divide(BigDecimal.valueOf(denominator),2,RoundingMode.HALF_UP);}
     public static BigDecimal anual(List<Integer> notas){return anual(notas,Arrays.asList(BigDecimal.ONE,BigDecimal.ONE,BigDecimal.ONE));}
     /** Punto de extensión para ponderaciones trimestrales futuras; no existe configuración pública en esta fase. */
     public static BigDecimal anual(List<Integer> notas,List<BigDecimal> pesos){

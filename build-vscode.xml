@@ -6,6 +6,8 @@
     <property name="jdk.home" location="${env.JAVA8_HOME}"/>
     <property name="glassfish.home" location="${env.GLASSFISH_HOME}"/>
     <property name="mysql.connector.jar" location="${env.EDUGESTION_JDBC_JAR}"/>
+    <condition property="pdf.jar" value="${env.EDUGESTION_PDF_JAR}" else="${user.home}/tools/edugestion/pdf/openpdf/1.3.43/openpdf-1.3.43.jar"><isset property="env.EDUGESTION_PDF_JAR"/></condition>
+    <property name="pdf.sha256" value="fbee3e47ee897e81d4459b26f34d9870155c1a63d8885460a6dab440ebde416f"/>
     <property name="jdbc.sha256" value="cef70caf532833c9ab8f41f74773ce22c08bf503fad215c9c2ee1e9db87e759e"/>
 
     <target name="verify" description="Comprueba dependencias sin compilar ni conectar a MySQL.">
@@ -39,13 +41,17 @@
         <fail message="El JAR JDBC no coincide con la copia auditada. Revisar procedencia y aprobar cualquier cambio de version.">
             <condition><not><equals arg1="${jdbc.matches}" arg2="true"/></not></condition>
         </fail>
+        <available file="${pdf.jar}" type="file" property="pdf.present"/>
+        <fail unless="pdf.present" message="Falta OpenPDF 1.3.43 externo para Java 8; configurar EDUGESTION_PDF_JAR o pdf.jar."/>
+        <checksum file="${pdf.jar}" algorithm="SHA-256" property="${pdf.sha256}" verifyproperty="pdf.matches"/>
+        <fail message="OpenPDF no coincide con la copia verificada."><condition><not><equals arg1="${pdf.matches}" arg2="true"/></not></condition></fail>
         <echo>Dependencias basicas verificadas. No prueba MySQL, la version exacta de GlassFish ni el funcionamiento de las JSP.</echo>
     </target>
 
     <target name="identity-classes" depends="verify" description="Compila el inicializador privado; no ejecuta SQL.">
         <mkdir dir=".dev-build/identity-classes"/>
         <javac srcdir="src/java" destdir=".dev-build/identity-classes" includes="Institucional/**" source="1.8" target="1.8" encoding="UTF-8" includeantruntime="false" fork="true" executable="${javac.path}">
-            <classpath><pathelement location="${glassfish.home}/modules/javax.servlet-api.jar"/></classpath>
+            <classpath><pathelement location="${glassfish.home}/modules/javax.servlet-api.jar"/><pathelement location="${pdf.jar}"/></classpath>
         </javac>
     </target>
 
@@ -95,6 +101,13 @@
         <java classname="Institucional.OperacionesIntegrationTest" fork="true" failonerror="true" jvm="${jdk.home}/bin/java"><classpath><pathelement location=".dev-build/identity-classes"/><pathelement location=".dev-build/identity-test"/><pathelement location="${mysql.connector.jar}"/></classpath><sysproperty key="edugestion.config" value="${user.home}/.config/edugestion/database-test.properties"/></java>
     </target>
 
+    <target name="portal-classes" depends="identity-classes" description="Compila escenario TEST y pruebas del portal sin ejecutarlos.">
+        <mkdir dir=".dev-build/identity-test"/>
+        <javac srcdir="scripts/java:tests/java" destdir=".dev-build/identity-test" includes="Institucional/EscenarioInstitucional.java,Institucional/PortalIntegrationTest.java,Institucional/CoreIntegrationTest.java" source="1.8" target="1.8" encoding="UTF-8" includeantruntime="false" fork="true" executable="${javac.path}"><classpath><pathelement location=".dev-build/identity-classes"/><pathelement location="${pdf.jar}"/></classpath></javac>
+    </target>
+    <target name="portal-integration" depends="portal-classes" description="Pruebas integradas Fase03; solo educagestion_test.">
+        <java classname="Institucional.PortalIntegrationTest" fork="true" failonerror="true" jvm="${jdk.home}/bin/java"><classpath><pathelement location=".dev-build/identity-classes"/><pathelement location=".dev-build/identity-test"/><pathelement location="${mysql.connector.jar}"/><pathelement location="${pdf.jar}"/></classpath><sysproperty key="edugestion.config" value="${user.home}/.config/edugestion/database-test.properties"/></java>
+    </target>
     <target name="demo-test" depends="verify" description="Comprueba datos de muestra sin iniciar servicios ni conectar a MySQL.">
         <mkdir dir=".dev-build/demo-test"/>
         <javac destdir=".dev-build/demo-test" includes="Demo/DatosDemo.java,Demo/DatosDemoTest.java"
@@ -117,14 +130,14 @@
                encoding="UTF-8" debug="true" includeantruntime="false" fork="true" executable="${javac.path}">
             <classpath>
                 <pathelement location="${glassfish.home}/modules/javax.servlet-api.jar"/>
-                <pathelement location="${mysql.connector.jar}"/>
+                <pathelement location="${mysql.connector.jar}"/><pathelement location="${pdf.jar}"/>
             </classpath>
         </javac>
         <mkdir dir="dist-vscode"/>
         <war destfile="dist-vscode/WebEducativa.war" webxml="web/WEB-INF/web.xml" manifest="src/conf/MANIFEST.MF">
             <fileset dir="web" excludes="WEB-INF/web.xml,WEB-INF/classes/**,WEB-INF/lib/**,WEB-INF/glassfish-web.xml"/>
             <classes dir="${stage.dir}/classes"/>
-            <lib file="${mysql.connector.jar}"/>
+            <lib file="${mysql.connector.jar}"/><lib file="${pdf.jar}"/>
             <webinf dir="config" includes="glassfish-web.xml"/>
         </war>
         <echo>WAR: dist-vscode/WebEducativa.war. JSP sin precompilar; despliegue y pruebas pendientes.</echo>
