@@ -43,7 +43,7 @@
 <label>Número de documento *<input name="numero" id="documentNumber" type="text" required maxlength="30" pattern="[0-9]{8}" title="DNI: ocho dígitos, incluidos ceros iniciales" autocomplete="off"></label>
 <label>País emisor (pasaporte)<input name="pais" value="PE" minlength="2" maxlength="2" pattern="[A-Za-z]{2}" title="Dos letras, por ejemplo PE"></label>
 <label>Fecha de nacimiento ${esDocente ? '' : '*'}<input name="nacimiento" type="date" ${esDocente ? '' : 'required'}></label>
-<label>Correo ${esDocente ? '*' : '(opcional)'}<input name="correo" type="email" maxlength="254" ${esDocente ? 'required' : ''} autocomplete="email"></label>
+<label>Correo (opcional)<input name="correo" type="email" maxlength="254" autocomplete="email"></label>
 <label>Teléfono ${esDocente ? '*' : '(opcional)'}<input name="telefono" maxlength="25" ${esDocente ? 'required' : ''} autocomplete="tel"></label>
 <label class="wide">Dirección (opcional)<input name="direccion" maxlength="255" autocomplete="street-address"></label>
 <c:if test="${esDocente}"><label class="wide">Especialidad académica *<input name="especialidad" required maxlength="150"></label></c:if>

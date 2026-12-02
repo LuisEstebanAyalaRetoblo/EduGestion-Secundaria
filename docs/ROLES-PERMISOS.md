@@ -21,3 +21,12 @@ IT es superior en identidad/seguridad; no implica herencia de funciones académi
 | Eliminar cuenta sin historial protegido, confirmación y motivo | Sí, excepto propia/último IT activo | No | No | No |
 
 IT no puede desactivarse ni bloquearse a sí mismo; nunca se deja sin IT activo. No se duplica autenticación. La cuenta técnica de JDBC es compartida por la aplicación: los permisos funcionales por persona se aplican en Java; no se conceden credenciales de MySQL a usuarios finales.
+
+## Fase 07 preparada (sin desplegar)
+| Operación | IT | Director | Docente | Estudiante |
+|---|---|---|---|---|
+| Consultar Mi perfil | Propio | Propio | Propio | Propio |
+| Editar contacto propio | Sí | Sí | Sí | Sí |
+| Editar contacto ajeno | Sí, con motivo | No | No | No |
+| Completar/corregir identidad | Sí, con reautenticación, verificación adicional y motivo | No | No | No |
+La antigua edición de identidad del Director deja de estar permitida. El filtro mantiene bloqueo de perfiles durante MFA pendiente/cambio obligatorio. No se amplían permisos académicos IT.

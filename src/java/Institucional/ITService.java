@@ -16,6 +16,7 @@ public final class ITService{
  public List<Map<String,Object>> auditoria(int actor,int page)throws SQLException{try(Connection c=Database.open()){actor(c,actor);if(page<1||page>1000000)throw new IllegalArgumentException("Página no válida.");return d.rows(c,"SELECT a.id,a.fecha,a.id_actor,u.usuario actor,a.accion,a.entidad,CASE WHEN a.entidad='autenticacion' THEN 'Intento de acceso' ELSE a.entidad_id END entidad_id,CAST(a.cambios AS CHAR) cambios,a.motivo FROM auditoria_eventos a LEFT JOIN usuarios u ON u.id=a.id_actor ORDER BY a.id DESC LIMIT 20 OFFSET ?",(page-1)*20);}}
  /** Contraseña recibida solo de formulario enmascarado o consola, nunca incluida en v/auditoría. */
  public int ejecutar(int actor,String op,Map<String,String> v,char[] password)throws SQLException{
+  if("persona".equals(op)||"perfil_contacto".equals(op))return new PerfilService().guardarIT(actor,EstabilizacionService.id(v,"id"),v,password,"persona".equals(op));
   try(Connection c=Database.open()){c.setAutoCommit(false);try{
    // Mutex existente serializa protección del último IT sin conceder UPDATE sobre roles.
    d.one(c,"SELECT id FROM configuracion_operativa WHERE id=1 FOR UPDATE");actor(c,actor);String reason=motivo(v);int id;String changes;
@@ -34,7 +35,7 @@ public final class ITService{
      case "bloquear":if(id==actor)throw new IllegalArgumentException("No puedes bloquear tu propia cuenta.");bloquear(c,oldName);revocar(c,id);break;
      case "desbloquear":desbloquear(c,oldName);revocar(c,id);break;
      case "sesiones":revocar(c,id);break;
-     case "persona":if(target.get("id_persona")==null)throw new IllegalArgumentException("Cuenta administrativa sin ficha personal; no se inventan documentos.");Map<String,Object> previous=d.one(c,"SELECT nombres,apellidos,tipo_documento tipo,numero_documento numero,pais_emisor pais,fecha_nacimiento nacimiento,correo,telefono,direccion FROM personas WHERE id=?",target.get("id_persona"));if(target.get("rol").equals("DOCENTE"))previous.put("especialidad",d.one(c,"SELECT especialidad FROM docentes WHERE id_usuario=?",id).get("especialidad"));PersonaInput p=new PersonaInput(v,"DOCENTE".equals(target.get("rol")),"ESTUDIANTE".equals(target.get("rol")));d.update(c,"UPDATE personas SET nombres=?,apellidos=?,tipo_documento=?,numero_documento=?,pais_emisor=?,fecha_nacimiento=?,correo=?,telefono=?,direccion=? WHERE id=?",p.nombres,p.apellidos,p.tipo,p.numero,p.pais,p.nacimiento==null?null:p.nacimiento.toString(),p.correo,p.telefono,p.direccion,target.get("id_persona"));if(target.get("rol").equals("DOCENTE"))d.update(c,"UPDATE docentes SET especialidad=? WHERE id_usuario=?",p.especialidad,id);revocar(c,id);List<String> fields=new ArrayList<>();for(String field:previous.keySet()){String before=previous.get(field)==null?"":previous.get(field).toString(),after=v.getOrDefault(field,"").trim();if(!before.equals(after))fields.add("\""+field+"\"");}changes="{\"campos_personales_modificados\":["+String.join(",",fields)+"],\"sesiones_revocadas\":true}";break;
+
      default:throw new IllegalArgumentException("Operación IT no disponible.");
     }
    }

@@ -141,6 +141,17 @@
         </java>
     </target>
 
+    <target name="perfil-test" depends="identity-classes" description="Pruebas de Fase 07 con JDBC simulado, sin base de datos ni servidores.">
+        <mkdir dir=".dev-build/perfil-tests"/>
+        <javac srcdir="tests/java" destdir=".dev-build/perfil-tests" includes="Institucional/PerfilTest.java" source="1.8" target="1.8" encoding="UTF-8" includeantruntime="false" fork="true" executable="${javac.path}">
+            <classpath><pathelement location=".dev-build/identity-classes"/><pathelement location="${glassfish.home}/modules/javax.servlet-api.jar"/></classpath>
+        </javac>
+        <java classname="Institucional.PerfilTest" fork="true" failonerror="true" jvm="${jdk.home}/bin/java">
+            <classpath><pathelement location=".dev-build/identity-classes"/><pathelement location=".dev-build/perfil-tests"/><pathelement location="${glassfish.home}/modules/javax.servlet-api.jar"/></classpath>
+        </java>
+    </target>
+
+    <property name="war.output" location="dist-vscode/WebEducativa.war"/>
     <target name="war" depends="verify" description="Compila fuentes y genera WAR sin iniciar ni desplegar el sistema.">
         <!-- Una carpeta nueva por ejecucion evita reutilizar clases obsoletas. -->
         <mkdir dir=".dev-build"/>
@@ -153,13 +164,14 @@
                 <pathelement location="${mysql.connector.jar}"/><pathelement location="${pdf.jar}"/>
             </classpath>
         </javac>
-        <mkdir dir="dist-vscode"/>
-        <war destfile="dist-vscode/WebEducativa.war" webxml="web/WEB-INF/web.xml" manifest="src/conf/MANIFEST.MF">
+        <dirname property="war.output.dir" file="${war.output}"/>
+        <mkdir dir="${war.output.dir}"/>
+        <war destfile="${war.output}" webxml="web/WEB-INF/web.xml" manifest="src/conf/MANIFEST.MF">
             <fileset dir="web" excludes="WEB-INF/web.xml,WEB-INF/classes/**,WEB-INF/lib/**,WEB-INF/glassfish-web.xml"/>
             <classes dir="${stage.dir}/classes"/>
             <lib file="${mysql.connector.jar}"/><lib file="${pdf.jar}"/>
             <webinf dir="config" includes="glassfish-web.xml"/>
         </war>
-        <echo>WAR: dist-vscode/WebEducativa.war. JSP sin precompilar; despliegue y pruebas pendientes.</echo>
+        <echo>WAR: ${war.output}. JSP sin precompilar; despliegue y pruebas pendientes.</echo>
     </target>
 </project>

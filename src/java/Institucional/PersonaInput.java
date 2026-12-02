@@ -20,7 +20,7 @@ public final class PersonaInput {
         else if("CE".equals(tipo)) { if(!numero.matches("[A-Z0-9]{6,12}")) throw new IllegalArgumentException("El carné debe tener entre 6 y 12 caracteres alfanuméricos."); }
         else if("PASAPORTE".equals(tipo)) { if(!numero.matches("[A-Z0-9]{6,20}")) throw new IllegalArgumentException("El pasaporte debe tener entre 6 y 20 caracteres alfanuméricos."); }
         else throw new IllegalArgumentException("Tipo de documento no permitido.");
-        correo=text(m,"correo",254,docente);telefono=text(m,"telefono",25,docente);
+        correo=text(m,"correo",254,false);telefono=text(m,"telefono",25,docente);
         if(!correo.isEmpty() && !correo.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) throw new IllegalArgumentException("El correo no tiene un formato válido.");
         if(!telefono.isEmpty() && !telefono.matches("[+0-9() .-]{6,25}")) throw new IllegalArgumentException("El teléfono no tiene un formato válido.");
         direccion=text(m,"direccion",255,false);especialidad=text(m,"especialidad",150,docente);

@@ -40,7 +40,7 @@ public final class AcademicoService {
             case "tutoria":id=asignar(c,v,true);break;
             case "finalizar_asignacion":id=finalizar(c,v,false);break;
             case "finalizar_tutoria":id=finalizar(c,v,true);break;
-            case "editar_persona":id=editar(c,v);break;
+            case "editar_persona":throw new SecurityException("Solo IT puede corregir la identidad; el contacto se administra desde Mi perfil o IT.");
             case "estado_persona":id=estado(c,v);break;
             default:throw new IllegalArgumentException("Operación académica no disponible.");
             }
@@ -149,12 +149,6 @@ public final class AcademicoService {
         int id=id(v,"id");motivo(v);String table=tutor?"tutorias":"asignaciones_docentes";
         if(!tutor && operaciones(c) && count(c,"SELECT COUNT(*) n FROM horarios_clase WHERE id_asignacion=? AND activo=1",id)>0)throw new IllegalArgumentException("Desactiva primero los horarios vigentes.");
         if(dao.update(c,"UPDATE "+table+" SET fin=CURRENT_TIMESTAMP(6) WHERE id=? AND fin IS NULL",id)!=1)throw new IllegalArgumentException("Asignación no vigente.");return id;
-    }
-    private int editar(Connection c,Map<String,String> v)throws SQLException{
-        String rol=text(v,"rol",15);boolean teacher="DOCENTE".equals(rol);if(!teacher&&!"ESTUDIANTE".equals(rol))throw new IllegalArgumentException("Perfil no válido.");int id=id(v,"id");
-        String table=teacher?"docentes":"estudiantes";Map<String,Object> profile=dao.one(c,"SELECT id_persona FROM "+table+" WHERE id=? FOR UPDATE",id);PersonaInput p=new PersonaInput(v,teacher);
-        dao.update(c,"UPDATE personas SET nombres=?,apellidos=?,tipo_documento=?,numero_documento=?,pais_emisor=?,fecha_nacimiento=?,correo=?,telefono=?,direccion=? WHERE id=?",p.nombres,p.apellidos,p.tipo,p.numero,p.pais,p.nacimiento==null?null:p.nacimiento.toString(),p.correo,p.telefono,p.direccion,n(profile,"id_persona"));
-        if(teacher)dao.update(c,"UPDATE docentes SET especialidad=? WHERE id=?",p.especialidad,id);return id;
     }
     private int estado(Connection c,Map<String,String> v)throws SQLException{
         String rol=text(v,"rol",15),table="DOCENTE".equals(rol)?"docentes":"estudiantes";if(!Arrays.asList("DOCENTE","ESTUDIANTE").contains(rol))throw new IllegalArgumentException("Perfil no válido.");
