@@ -216,13 +216,14 @@ class "Institucional.CoreService" as Institucional_CoreService {
   public Institucional.Cuenta autenticar(String, char[])
   public Institucional.Cuenta vigente(int)
   public Institucional.CoreService$Credenciales registrar(int, String, Institucional.PersonaInput)
+  Institucional.CoreService$Credenciales registrarEnConexion(java.sql.Connection, int, String, Institucional.PersonaInput)
   public Institucional.CoreService$Credenciales restablecer(int, int, String)
   public Institucional.Cuenta cambiarClave(int, char[], String)
   public List<Map<String, Object>> listar(int, String)
   public Map<String, Object> perfil(int)
   public void salir(int)
   private void director(java.sql.Connection, int)
-  private String digest(String)
+  static String digest(String)
 }
 Institucional_CoreService --> Institucional_IdentityDao : atributo
 Institucional_CoreService --> Institucional_AuditDao : atributo
@@ -274,6 +275,38 @@ class "Institucional.ExportadorReportes" as Institucional_ExportadorReportes {
   public static byte[] pdf(Institucional.Reporte)
   private static void lambda$text$0(com.lowagie.text.pdf.BaseFont, StringBuilder, int)
 }
+class "Institucional.ITService" as Institucional_ITService {
+  private final Institucional.AcademicoDao d
+  private final Institucional.IdentityDao identity
+  private final Institucional.AuditDao audit
+  public Institucional.ITService()
+  public Institucional.ITService(Institucional.AuditDao)
+  private Institucional.Cuenta actor(java.sql.Connection, int)
+  static String nombre(String)
+  private String motivo(Map<String, String>)
+  private String json(String)
+  public Map<String, Object> consultar(int, Map<String, String>)
+  public Map<String, Object> detalle(int, int)
+  public List<Map<String, Object>> auditoria(int, int)
+  public int ejecutar(int, String, Map<String, String>, char[])
+  private static void validate(char[])
+  private void revocar(java.sql.Connection, int)
+  private void bloquear(java.sql.Connection, String)
+  private void desbloquear(java.sql.Connection, String)
+}
+Institucional_ITService --> Institucional_AcademicoDao : atributo
+Institucional_ITService --> Institucional_IdentityDao : atributo
+Institucional_ITService --> Institucional_AuditDao : atributo
+class "Institucional.ITServlet" as Institucional_ITServlet {
+  private final Institucional.ITService service
+  public Institucional.ITServlet()
+  private Map<String, String> filtros(javax.servlet.http.HttpServletRequest)
+  protected void doGet(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  private void view(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  protected void doPost(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  private void fail(javax.servlet.http.HttpServletResponse, java.sql.SQLException)
+}
+Institucional_ITServlet --> Institucional_ITService : atributo
 class "Institucional.IdentityDao" as Institucional_IdentityDao {
   public Institucional.IdentityDao()
   public Institucional.Cuenta cuenta(java.sql.Connection, int, boolean)

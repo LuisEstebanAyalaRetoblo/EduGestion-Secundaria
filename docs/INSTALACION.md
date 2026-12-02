@@ -59,7 +59,7 @@ Windows, desde terminal interactiva, equivalente:
 # Tras revisar, sustituir --inspect por --initialize-approved.
 ```
 
-3. Realizar y verificar respaldo/restauración antes de migrar una base con información. Compilar `portal-classes`; ejecutar `Institucional.MigrarLocal --inspect` y después `--apply`. Solicita root oculto y confirmación literal de respaldo restaurado. Verifica checksums, aplica V002–V005 pendientes en orden y concede privilegios por tabla; no DELETE ni privilegios globales. Para una instalación recién inicializada también se exige una copia verificada antes de avanzar.
+3. Realizar y verificar respaldo/restauración antes de migrar una base con información. Compilar `portal-classes`; ejecutar `Institucional.MigrarLocal --inspect` y después `--apply`. Solicita root oculto y confirmación literal de respaldo restaurado. Verifica checksums, aplica V002–V006 pendientes en orden y concede privilegios por tabla; no DELETE ni privilegios globales. Para una instalación recién inicializada también se exige una copia verificada antes de avanzar.
 
 ```sh
 "$JAVA8_HOME/bin/java" -cp ".dev-build/identity-classes:.dev-build/identity-test:$EDUGESTION_JDBC_JAR" Institucional.MigrarLocal --inspect
@@ -68,7 +68,7 @@ Windows, desde terminal interactiva, equivalente:
 
 En Windows reemplazar `:` del classpath por `;`. El helper no está ejecutado automáticamente por Ant ni por el servidor. DDL MySQL no es transaccional: ante error o versión parcial, detenerse, preservar y revisar; no reejecutar ciegamente ni borrar tablas.
 
-4. Para TEST nuevo, `MigrarLocal --prepare-test` crea exclusivamente una base TEST inexistente, aplica V001–V005 y configura privilegios/configuración privada TEST. Si TEST ya existe, se detiene sin sobrescribirlo. No copia personas ni cuentas institucionales. Revisar ACL antes en Windows. Este flujo de instalación nueva se entrega compilado; no se ha reejecutado sobre la instalación actual para simular una instalación limpia.
+4. Para TEST nuevo, `MigrarLocal --prepare-test` crea exclusivamente una base TEST inexistente, aplica V001–V006 y configura privilegios/configuración privada TEST. Si TEST ya existe, se detiene sin sobrescribirlo. No copia personas ni cuentas institucionales. Revisar ACL antes en Windows. Este flujo de instalación nueva se entrega compilado; no se ha reejecutado sobre la instalación actual para simular una instalación limpia.
 5. Reproducir escenario según [ESCENARIO-PRUEBAS.md](ESCENARIO-PRUEBAS.md). No cargar fixtures en producción.
 
 ## Compilar y desplegar
@@ -83,3 +83,11 @@ Iniciar un dominio solo después de verificar sus listeners locales y su JDK 8. 
 Para TEST desplegar el mismo WAR con nombre/contexto WebEducativaTest; Database selecciona su configuración privada independiente. Login institucional y TEST en README. La consola administrativa nunca se publica.
 
 VS Code es editor; el build oficial es build-vscode.xml. El proyecto NetBeans legado se conserva como referencia y no sustituye esta secuencia. No reutilizar credenciales, rutas personales ni datos del equipo del autor.
+
+## Primera cuenta IT — Fase 05
+
+Aplicar V006 solo después de respaldo verificado. Compilar portal-classes; ejecutar en una terminal local `Institucional.BootstrapIT --institutional usuario-autorizado` con el mismo classpath de MigrarLocal. Solicita contraseña y confirmación ocultas; no hay clave predeterminada. Requiere catálogo institucional configurado y cero cuentas IT existentes. No sobrescribe ni restablece otras cuentas. Para TEST independiente utilizar `--test it-demof05`; jamás reutilizar la cuenta institucional. En Windows usar classpath `;`, pendiente de validación.
+
+MigrarLocal actualizado concede SELECT/INSERT de auditoría, sin UPDATE/DELETE. No se necesita UPDATE sobre roles; el bloqueo transaccional reutiliza configuracion_operativa. Tras el primer IT, las demás cuentas IT/Director se crean desde el panel con autorización de IT, no desde un endpoint de bootstrap.
+
+Recuperación de Director: iniciar como IT, seleccionar director1 y restablecer mediante formulario enmascarado con confirmación/motivo; obliga cambio posterior y revoca sesiones. Ver MANUAL-IT.md. La utilidad de primera cuenta no debe usarse para recuperar/reemplazar un IT existente.

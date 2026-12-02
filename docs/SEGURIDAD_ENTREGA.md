@@ -34,3 +34,11 @@ Bootstrap 5.3.3, licencia MIT, obtenido del paquete npm servido por jsDelivr; no
 
 - `bootstrap.min.css` SHA-256: `3c8f27e6009ccfd710a905e6dcf12d0ee3c6f2ac7da05b0572d3e0d12e736fc8`
 - `bootstrap.bundle.min.js` SHA-256: `0833b2e9c3a26c258476c46266e6877fc75218625162e0460be9a3a098a61c6c`
+
+## Actualización Fase 05 — IT
+
+Autenticación PBKDF2 y sesión revalidada únicas. Rutas /institucional/it/* restringidas a IT en filtro y servicio. Solo IT crea IT/Director; Director conserva docentes/estudiantes. IT no hereda operaciones académicas. No cambio de roles ni eliminación física. Auto-desactivación/bloqueo prohibidos, al menos un IT activo, operaciones serializadas con mutex existente.
+
+Restablecimiento IT exige contraseña/confirmación enmascaradas y motivo; no muestra secretos, obliga cambio, desbloquea y aumenta auth_version. Desbloqueo, estado, cambio de usuario y revocación invalidan sesiones. Bloqueo temporal reutiliza auth_intentos por 15 minutos. La auditoría central es de lectura, paginada y exclusiva IT; no muestra hashes de credenciales ni identificadores derivados de intentos. Cambios/motivos se registran sin contraseñas.
+
+La cuenta técnica añade SELECT de auditoría y conserva INSERT sin UPDATE/DELETE. No se amplían privilegios de escritura de roles ni se da acceso MySQL a los usuarios finales. BootstrapIT es consola local de primera cuenta, nunca Servlet. director1 permanece sin restablecer hasta que su titular lo haga desde IT.

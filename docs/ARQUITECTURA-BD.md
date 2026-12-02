@@ -6,9 +6,9 @@ La frontera privada InstitutionFilter valida localhost/Host, sesión activa/vers
 
 ## Esquema definitivo
 
-48 tablas, V001–V005: identidad (8), administración académica (14), operaciones académicas y estabilización (22), integración institucional (4). Todos los detalles reales están en [diagramas/esquema-bd.sql](diagramas/esquema-bd.sql), [DBML](diagramas/modelo-er.dbml), [ER completo](diagramas/modelo-er-completo.mmd) y [mapa modular](diagramas/MAPA-MODULOS.md). El DDL se exporta mediante SHOW CREATE TABLE, sin registros ni secretos, ordenado por dependencias FK. No usarlo para sobrescribir instalaciones existentes; las migraciones conservan semillas y checksums.
+48 tablas, V001–V006: identidad (8), administración académica (14), operaciones académicas y estabilización (22), integración institucional (4). Todos los detalles reales están en [diagramas/esquema-bd.sql](diagramas/esquema-bd.sql), [DBML](diagramas/modelo-er.dbml), [ER completo](diagramas/modelo-er-completo.mmd) y [mapa modular](diagramas/MAPA-MODULOS.md). El DDL se exporta mediante SHOW CREATE TABLE, sin registros ni secretos, ordenado por dependencias FK. No usarlo para sobrescribir instalaciones existentes; las migraciones conservan semillas y checksums.
 
-Se compararon los 48 SHOW CREATE TABLE de TEST e institucional, normalizando únicamente el contador AUTO_INCREMENT. Coincidieron; también los SHA-256 V001–V005 de MySQL con los archivos versionados. PK, FK, UNIQUE, índices, CHECK, valores predeterminados y columnas generadas proceden de metadatos, no de una reconstrucción supuesta del informe. Las cardinalidades del ER se derivan de nulabilidad y unicidad del conjunto FK; no representan condiciones temporales adicionales.
+Se compararon los 48 SHOW CREATE TABLE de TEST e institucional, normalizando únicamente el contador AUTO_INCREMENT. Coincidieron; también los SHA-256 V001–V006 de MySQL con los archivos versionados. PK, FK, UNIQUE, índices, CHECK, valores predeterminados y columnas generadas proceden de metadatos, no de una reconstrucción supuesta del informe. Las cardinalidades del ER se derivan de nulabilidad y unicidad del conjunto FK; no representan condiciones temporales adicionales.
 
 ## V005 y reglas transaccionales
 
@@ -31,4 +31,8 @@ Reingreso: misma matrícula y año, estado RETIRADA, cuenta activa, apoderado v�
 
 Compilar WAR y portal-classes. Ejecutar ExportarEsquema con configuración institucional local y luego `python3 -B scripts/generar-diagramas.py`. La primera utilidad hace únicamente lecturas de metadatos y escribe los cuatro archivos de esquema; la segunda genera clases desde javap del WAR compilado y agrupa el modelo modular. Arquitectura es una representación revisada del flujo implementado. No se instalaron renderizadores ni se declara QA visual de todas las fuentes Mermaid/PlantUML/DBML.
 
-El diagrama de clases contiene las firmas de 60 clases de aplicación compiladas, sin valores de campos ni datos de usuarios. Las herramientas administrativas de scripts/java se documentan como utilidades locales, fuera del flujo HTTP.
+El diagrama de clases contiene las firmas de 62 clases de aplicación compiladas, sin valores de campos ni datos de usuarios. Las herramientas administrativas de scripts/java se documentan como utilidades locales, fuera del flujo HTTP.
+
+## Identidad IT (Fase 05)
+
+V006 amplía ck_rol y añade IT, sin tablas nuevas: 48 tablas. ITService/ITServlet administran identidad y auditoría sobre CoreService/IdentityDao compartidos; la autenticación no se duplica. Se genera el modelo de 62 clases de aplicación. BootstrapIT es herramienta de consola fuera de HTTP. Ver ROLES-PERMISOS.md: IT es autoridad de seguridad y no edita resultados académicos. El enum de roles es una restricción CHECK real, exportada de MySQL.

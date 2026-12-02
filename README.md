@@ -2,6 +2,14 @@
 
 Aplicación de Integrador I con **Java 8, Java EE 7 (`javax.*`), JSP, Servlets, servicios, DAO, JDBC, MySQL 8.4 y GlassFish 4.1.1**. Contexto `/WebEducativa`; compilación con Apache Ant.
 
+## Administración IT — Fase 05
+
+Rol IT de máxima autoridad de usuarios/seguridad, con panel privado, altas de los cuatro roles, edición, bloqueo temporal/desbloqueo, estados, restablecimiento enmascarado, revocación de sesiones y auditoría. IT no modifica operaciones académicas. V006 amplía roles; siguen **48 tablas**. Autenticación compartida y redirección automática por rol.
+
+- [Manual IT y recuperación de director1](docs/MANUAL-IT.md).
+- [Matriz de permisos](docs/ROLES-PERMISOS.md) · [entrega y pruebas Fase 05](docs/FASE05.md).
+- TEST IT: `it-demof05`; contraseña elegida en terminal. No se modificaron las contraseñas existentes.
+
 ## Entrega V1.0 — Fase 04
 
 **48 tablas** (V001–V005). Cierre global del año por Director, boletas definitivas tras cierre, anulación controlada de evaluaciones, reapertura extraordinaria auditada y reingreso conservando matrícula e historial. Mantiene la separación institucional / TEST / DEMO y el diseño existente.

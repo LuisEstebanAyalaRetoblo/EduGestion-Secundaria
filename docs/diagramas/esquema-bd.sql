@@ -76,7 +76,7 @@ CREATE TABLE `roles` (
   `codigo` varchar(20) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `codigo` (`codigo`),
-  CONSTRAINT `ck_rol` CHECK ((`codigo` in (_utf8mb4'DIRECTOR',_utf8mb4'DOCENTE',_utf8mb4'ESTUDIANTE')))
+  CONSTRAINT `ck_rol` CHECK ((`codigo` in (_utf8mb4'IT',_utf8mb4'DIRECTOR',_utf8mb4'DOCENTE',_utf8mb4'ESTUDIANTE')))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE `schema_migrations` (

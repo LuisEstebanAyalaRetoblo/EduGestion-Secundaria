@@ -1,0 +1,38 @@
+# Administración IT — Fase 05
+
+IT es la máxima autoridad de identidad y seguridad. No reemplaza al Director en decisiones académicas y no puede modificar calificaciones, asistencia, cierres ni resultados.
+
+## Acceso y panel
+
+Entrar por `/WebEducativa/institucional/login`. La misma autenticación PBKDF2 y sesión versionada redirige automáticamente al panel IT. Acceso directo: `/WebEducativa/institucional/it/panel`; usuarios: `/institucional/it/usuarios`; auditoría: `/institucional/it/auditoria` (anteponer el contexto).
+
+TEST usa `/WebEducativaTest/institucional/login` y la cuenta ficticia **it-demof05**, con contraseña elegida en terminal. La cuenta institucional fue creada con el usuario solicitado por su titular; no se publica su identificador personal en el repositorio. No hay contraseñas predeterminadas. Las cuentas previas y sus contraseñas se conservaron.
+
+Dashboard: usuarios totales, activos, inactivos y bloqueados temporalmente. Bloqueados puede solaparse con activo/inactivo; no son cuatro grupos disjuntos. Buscar por usuario o nombre, filtrar rol/estado y seleccionar página. Listado de 20 filas, orden estable por ID. No aparecen hashes ni contraseñas.
+
+## Gestión
+
+- Crear IT/Director: usuario y contraseña inicial enmascarada, confirmación y motivo. Se utiliza cuenta administrativa sin persona obligatoria; no inventar DNI, nombre o nacimiento.
+- Crear Docente/Estudiante: completar persona/documento/país/nacimiento y datos exigidos por su ficha. Reutiliza el alta compartida de CoreService/IdentityDao para mantener persona, usuario y perfil, sin matrícula ni asignación automática. Debe cambiar su contraseña inicial al ingresar.
+- Seleccionar cuenta para cambiar usuario, actualizar datos de una persona existente, activar/desactivar, bloquear/desbloquear, revocar sesiones o restablecer contraseña. Motivo de 5–500 caracteres obligatorio.
+- Usuarios: 3–40 caracteres ASCII, letras/números/@/./_ /+/-; comparación insensible a mayúsculas. Referencias por ID, no por nombre. Un cambio revoca sesiones; si había bloqueo se conserva en el nuevo nombre. Para modificar tu propio usuario, confirmar contraseña actual; después volver a ingresar con el nuevo usuario.
+- No hay cambio de rol ni eliminación física. Para separar responsabilidades crear otra cuenta con aprobación, sin reconvertir fichas ni destruir historial.
+- Bloquear usa el mecanismo existente de **15 minutos**, no un bloqueo permanente. Revoca sesiones; desbloquear limpia intentos y revoca sesiones igualmente. Desactivar es una restricción persistente, separada del bloqueo temporal. No se permite auto-bloqueo ni auto-desactivación.
+- Debe permanecer al menos un IT activo; las operaciones se serializan con el mutex operativo existente. Se prohíbe auto-desactivarse incluso cuando haya otros IT.
+- La cuenta IT personal cambia su contraseña desde «Mi contraseña», validando la actual. No se restablece a sí misma desde el formulario administrativo. Las cuentas administrativas sin persona no tienen datos documentales ficticios para editar.
+
+## Recuperar director1 desde IT
+
+1. Ingresar como IT en el entorno institucional, no en TEST.
+2. Ir a Usuarios, buscar `director1`, verificar rol DIRECTOR y seleccionar Administrar.
+3. Usar «Restablecer contraseña temporal»: introducir y confirmar una nueva contraseña de 12–128 caracteres en campos enmascarados; escribir motivo sin secretos y confirmar.
+4. La operación exige cuenta activa, genera sal/hash PBKDF2 nuevo, activa cambio obligatorio, desbloquea intentos, revoca sesiones y audita sin contraseña.
+5. Entregar el secreto por un canal privado; el Director ingresa y cambia su contraseña provisional antes del panel académico.
+
+La Fase 05 **no ejecutó ese restablecimiento sobre director1**. El procedimiento queda disponible para su titular; no se solicitan contraseñas en el chat. No usar la cuenta real para pruebas automatizadas.
+
+## Auditoría
+
+Consulta paginada de actor, fecha, acción, entidad/cuenta afectada, cambios y motivo. Solo lectura, sin edición del historial. Los identificadores derivados de intentos de autenticación se omiten de la vista; no se muestran hashes de credenciales. Los cambios de usuario/estado detallan valores anteriores/nuevos; los cambios personales registran campos modificados, no secretos ni copias indiscriminadas de datos personales.
+
+No incluir contraseñas en motivos o campos de texto. No capturar formularios de contraseña en una exposición. Todas las rutas siguen restringidas a localhost y nunca se habilitaron en un túnel público.

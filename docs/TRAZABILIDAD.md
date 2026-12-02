@@ -25,3 +25,7 @@ Fuente: Informe_Tecnico_EduGestion_Avance2.docx disponible localmente, leído si
 Matrícula anual, tres trimestres, cinco grados, un apoderado principal, asignaciones vigentes únicas, traslados/reingresos con historial, capacidad y horarios sin conflictos, promedios ponderados, aprobación desde 12, cierre docente/Director, correcciones auditadas, recuperación anual con política explícita y vencimiento sin cero automático, cierre global/reapertura extraordinaria y boletas definitivas tras cierre.
 
 Los flujos conservadores no convierten automáticamente faltantes justificados en notas ni cierran un año incompleto. La recuperación trimestral no forma parte de la implementación vigente: la política aprobada en Fase 02/03 es anual. El informe debe actualizar esa distinción si describe otro flujo.
+
+## Extensión aprobada Fase 05
+
+IT añade administración de usuarios/seguridad sin sustituir los RF académicos originales. RF-01/02/08 mantienen la misma autenticación/cambio de clave; RF-03 conserva el ámbito Director sobre docentes/estudiantes, con autoridad IT para todos los usuarios. Las facultades IT no forman parte del texto original del informe y se documentan como ampliación solicitada. No se modifica el informe original ni se atribuye retrospectivamente este rol a sus diagramas.
