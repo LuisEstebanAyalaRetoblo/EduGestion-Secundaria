@@ -1,4 +1,6 @@
-# Fase 07 — Perfiles personales (preparada, no desplegada)
+# Fase 07 — Perfiles personales
+
+Estado vigente: desplegada por autorización expresa. El detalle inicial siguiente documenta la preparación; el resultado de publicación figura al final.
 
 ## Alcance
 `GET/POST /WebEducativa/institucional/perfil` ofrece Mi perfil a IT, DIRECTOR, DOCENTE y ESTUDIANTE. Identidad de solo lectura para el titular; contacto editable. El id procede siempre de la sesión. Durante cambio obligatorio o desafío/enrolamiento TOTP continúa sin acceso al perfil, conforme al filtro existente.
@@ -39,3 +41,6 @@ Requiere autorización expresa del titular. Coordinar previamente la ruta litera
 - WAR sin desplegar: `.dev-build/fase07/WebEducativa-fase07.war`.
 - SHA-256: `3af2df7e9cd53ee26d864743a306844f764d0afc4a2f514c9859233dc638c644`.
 - No se verificaron HTTP/Chrome contra producción para evitar intervenir la presentación. No se ejecutaron migraciones, consultas MySQL, reinicios, cambios de proxy/enlace ni despliegues; TEST/DEMO permanecen intactos.
+
+## Despliegue autorizado — 02/12/2026
+El titular autorizó el ajuste mínimo y reinicio breve del proxy. Se añadió exclusivamente `/institucional/perfil`; se conservó el Quick Tunnel y el enlace existente. El WAR validado se desplegó con JSP precompiladas, sin recompilar ni reiniciar GlassFish/MySQL. No se repitieron las 52 pruebas, ni migraciones o cambios de datos, ni despliegues TEST/DEMO. El artefacto anterior se conserva para reversión. HTTPS login=200 y perfil/MFA anónimos redirigen correctamente a login; clases/vistas de perfiles verificadas contra WAR y bytecode TOTP/enrolamiento intacto. El redespliegue cerró la sesión de Chrome: se solicitó reautenticación personal para completar la comprobación de las pantallas autenticadas. Sin credenciales humanas no se afirma haber guardado una edición real en producción.

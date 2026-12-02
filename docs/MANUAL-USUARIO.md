@@ -34,5 +34,5 @@ Formulario vencido: recargar para obtener CSRF vigente. Servicio no disponible: 
 
 No usar el botón Atrás para repetir operaciones. Los formularios conservan el diseño existente; algunas operaciones extraordinarias utilizan IDs visibles en los módulos de evaluaciones/actas/matrículas. No introducir IDs tomados de otras cuentas.
 
-## Mi perfil — próxima versión, pendiente de despliegue (Fase 07)
+## Mi perfil — Fase 07 institucional
 Los cuatro roles dispondrán de **Mi perfil**. La identidad se muestra en modo de solo lectura; para corregirla, solicitar revisión de IT. Dirección domiciliaria, celular y correo opcional se guardan desde el formulario de contacto. El correo no cambia el usuario de acceso. Si la cuenta no tiene ficha personal, IT debe completarla primero con datos reales. Durante el cambio obligatorio de contraseña o TOTP pendiente no se habilita esta sección.

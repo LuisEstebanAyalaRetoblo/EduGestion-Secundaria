@@ -148,5 +148,5 @@ Bootstrap 5.3.3 y su licencia MIT se conservan en `web/assets/vendor/bootstrap/`
 ### IT remoto con TOTP
 Los cuatro roles admiten nombres de usuario sin correo y comparten el acceso institucional. IT remoto exige contraseña **y** autenticador TOTP; primero debe vincularlo desde el Mac mediante `/WebEducativa/institucional/mfa`. Véase [manual IT](docs/MANUAL-IT.md) y [seguridad](docs/SEGURIDAD_ENTREGA.md). El proxy necesita su integración explícita y prueba personal antes de publicar; compilar Java no activa el túnel.
 
-### Fase 07 preparada, sin desplegar
-Mi perfil para cuatro roles y corrección de identidad exclusiva de IT. Se conserva el sistema actualmente publicado; artefacto separado `.dev-build/fase07/WebEducativa-fase07.war`, pendiente de autorización para desplegar. No requiere migración. Alcance, verificación humana y pruebas: [Fase 07](docs/FASE07.md).
+### Fase 07 desplegada en institucional
+Mi perfil para cuatro roles y corrección de identidad exclusiva de IT. Artefacto validado `.dev-build/fase07/WebEducativa-fase07.war` desplegado por autorización expresa, conservando el enlace público. No requiere migración. Alcance, verificación humana y pruebas: [Fase 07](docs/FASE07.md).
