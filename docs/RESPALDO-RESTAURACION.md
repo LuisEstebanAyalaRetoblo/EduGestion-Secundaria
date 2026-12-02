@@ -19,3 +19,6 @@ PowerShell: evitar redirección que recodifique el volcado; usar `--result-file=
 6. Mantener la copia de restauración aislada sin usuarios de aplicación ni exposición. Su eliminación posterior requiere decisión explícita del responsable. La recuperación real de producción debe planificarse por separado, con autorización y sin sobrescritura improvisada.
 
 En Fase 04 se respaldaron/restauraron 44 tablas antes de V005; el recibo institucional posterior confirmó 48 tablas y las 43 tablas previas de datos idénticas, excluyendo schema_migrations por su nueva versión. No se repitió un respaldo ya verificado dentro de esa secuencia.
+
+### Factores IT externos al SQL
+El respaldo SQL no incluye TOTP. Respaldar de forma consistente y privada todo `~/.config/edugestion/mfa/` (clave maestra y archivos cifrados juntos), conservando propietario y permisos 0700/0600. Nunca incorporarlo a Git ni al paquete público. Restaurar sin acceso remoto activo: restaurar un estado anterior puede retroceder el último paso consumido; esperar al menos dos intervalos TOTP y revalidar el acceso antes de publicar. Si se pierde la clave maestra, no generar otra sobre factores existentes: usar revisión administrativa local y recuperación controlada. No se ha ejecutado este procedimiento en esta intervención.

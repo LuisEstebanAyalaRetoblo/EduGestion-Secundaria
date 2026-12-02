@@ -144,3 +144,6 @@ OpenPDF 1.3.43 externo para Java 8: `~/tools/edugestion/pdf/openpdf/1.3.43/openp
 El informe académico original se conserva intacto. V002/V003 desarrollan su alcance académico y preserva las mejoras posteriores: separación persona/cuenta, PBKDF2, historial y auditoría. No sustituye los diagramas originales.
 
 Bootstrap 5.3.3 y su licencia MIT se conservan en `web/assets/vendor/bootstrap/`. El repositorio no añade una licencia general de reutilización. GitHub aloja el código, no ejecuta esta aplicación Java EE.
+
+### IT remoto con TOTP
+Los cuatro roles admiten nombres de usuario sin correo y comparten el acceso institucional. IT remoto exige contraseña **y** autenticador TOTP; primero debe vincularlo desde el Mac mediante `/WebEducativa/institucional/mfa`. Véase [manual IT](docs/MANUAL-IT.md) y [seguridad](docs/SEGURIDAD_ENTREGA.md). El proxy necesita su integración explícita y prueba personal antes de publicar; compilar Java no activa el túnel.

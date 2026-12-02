@@ -51,7 +51,7 @@ public final class CoreService {
                     audit.registrar(c,null,"LOGIN_RECHAZADO","autenticacion",clave,"{}","Credenciales no válidas");c.commit();throw new AccesoDenegado();
                 }
                 try(PreparedStatement p=c.prepareStatement("UPDATE auth_intentos SET fallos=0,ventana=CURRENT_TIMESTAMP,bloqueado_hasta=NULL WHERE clave=?")){p.setString(1,clave);p.executeUpdate();}
-                audit.registrar(c,id,"LOGIN_CORRECTO","usuarios",Integer.toString(id),"{}","Autenticación institucional");c.commit();return cuenta;
+                audit.registrar(c,id,publico&&"IT".equals(cuenta.getRol())?"LOGIN_PASSWORD_IT_PENDIENTE_MFA":"LOGIN_CORRECTO","usuarios",Integer.toString(id),"{}","Autenticación institucional");c.commit();return cuenta;
             } catch(SQLException|RuntimeException e){c.rollback();throw e;}
         }
     }

@@ -48,3 +48,13 @@ Durante un cambio voluntario se conserva el menú IT (panel, usuarios, auditorí
 ## Fase 06
 
 Administrar → Eliminar permanentemente exige escribir exactamente el usuario y el motivo. Se conservan eventos de auditoría; referencias históricas bloquean la operación. No equivale a la limpieza masiva, que sigue pendiente de autorización separada. Paginación conserva filtros/búsquedas; indicadores adaptables. Ver FASE06.md.
+
+## Acceso remoto IT con autenticador (02/12/2026)
+
+1. En el Mac servidor, accede localmente a `/WebEducativa/institucional/login` y abre **Segundo factor IT** (`/WebEducativa/institucional/mfa`). El usuario puede ser `admin01`; no se exige correo ni verificación por correo.
+2. Confirma tu contraseña actual. Introduce manualmente la clave mostrada en una aplicación autenticadora: TOTP, SHA-1, seis dígitos, 30 segundos. Guarda el código de recuperación de un solo uso fuera del equipo y de capturas/documentos compartidos.
+3. Introduce el código actual para confirmar la vinculación (cinco minutos, cinco intentos). La clave y recuperación dejan de mostrarse al confirmar. Nunca las envíes al equipo de desarrollo.
+4. En el enlace externo común, inicia sesión normalmente. IT debe confirmar un código adicional antes de recibir acceso al panel, incluso si debe cambiar su contraseña. Un código consumido no se reutiliza: espera al siguiente intervalo del autenticador.
+5. Si pierdes el autenticador, vuelve al acceso **local** y confirma contraseña más código de recuperación. Esto consume la recuperación, revoca el factor y las sesiones IT remotas; configura uno nuevo. No existe recuperación remota por contraseña sola. Si también pierdes el código, se requiere revisión administrativa local; no hay un bypass automático.
+
+DIRECTOR, DOCENTE y ESTUDIANTE conservan su login normal. El campo de correo de contacto de una ficha es independiente del nombre de usuario. Las sesiones locales no se admiten como externas ni viceversa.
