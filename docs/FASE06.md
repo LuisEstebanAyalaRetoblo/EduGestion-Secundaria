@@ -22,3 +22,11 @@ Estado: funcionalidad institucional desplegada; limpieza pendiente de autorizaci
 Se implementó la clasificación autenticada de proxy y exclusión IT de autenticación/sesiones públicas, sin cambiar permisos de los tres roles académicos. Token privado externo, sin valor en repositorio; CoreService mantiene una única autenticación. Sesiones ligadas al canal y revalidación del rol en cada petición. Pruebas específicas de clasificación/sesión, ocho casos de autenticación con JDBC simulado y HTTP negativo real, sin datos institucionales nuevos.
 
 Compilación/despliegue institucional adicional autorizado tras la entrega original. Sin túnel, cambios TEST/DEMO ni ejecución de limpieza. Coordinación y pendientes de integración para Codex 2 en infra/publicacion-institucional/INFORME.md. El proxy debe inyectar la marca antes de retirar sus bloqueos actuales; Java aislado no prueba integración externa.
+
+## Limpieza autorizada y ejecutada — 02/12/2026
+
+El titular autorizó expresamente borrar director1 y el resto del plan. Verificados 25 usuarios/11 personas/6 docentes/5 estudiantes/26 intentos y 138 eventos a eliminar. Había un evento IT adicional, conservado. Comparación exacta contra la copia restaurada de los registros protegidos y a eliminar; sin repetir restauración, exceptuando de igualdad los contadores efímeros de intentos y eventos propios de IT conservados.
+
+Script privado preparado ejecutado con guardias y transacción confirmada. Resultado: un usuario IT activo, misma credencial/auth_version, cero personas/docentes/estudiantes, cuatro roles, seis migraciones, cinco grados y 48 tablas. Configuración esencial comparada y conservada. Se registró la operación autorizada en auditoría y se guardó recibo privado de COMMIT. TEST/DEMO intactos. No hubo compilación, despliegue ni activación de túnel en esta operación.
+
+Restricción IT remota ya desplegada en 2238a13. Codex 2 informa integración del token y pruebas específicas de transporte completadas; siguen pendientes autorización de publicación y validaciones humanas/externas. Tras la limpieza solo existe IT: no hay cuentas académicas para acceso remoto hasta que el titular las cree expresamente.
