@@ -150,3 +150,6 @@ Los cuatro roles admiten nombres de usuario sin correo y comparten el acceso ins
 
 ### Fase 07 desplegada en institucional
 Mi perfil para cuatro roles y corrección de identidad exclusiva de IT. Artefacto validado `.dev-build/fase07/WebEducativa-fase07.war` desplegado por autorización expresa, conservando el enlace público. No requiere migración. Alcance, verificación humana y pruebas: [Fase 07](docs/FASE07.md).
+
+### Fase 07.1
+Formulario de personas unificado y compacto; alta inicial/contacto sin fricción y confirmación solo para corregir identidad existente. Documentación y pruebas acotadas: [Fase 07.1](docs/FASE071.md).

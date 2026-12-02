@@ -28,5 +28,6 @@ IT no puede desactivarse ni bloquearse a sí mismo; nunca se deja sin IT activo.
 | Consultar Mi perfil | Propio | Propio | Propio | Propio |
 | Editar contacto propio | Sí | Sí | Sí | Sí |
 | Editar contacto ajeno | Sí, con motivo | No | No | No |
-| Completar/corregir identidad | Sí, con reautenticación, verificación adicional y motivo | No | No | No |
+| Completar identidad inicial | Sí, sesión IT autorizada | No | No | No |
+| Corregir identidad existente | Sí, motivo y confirmación de contraseña al guardar | No | No | No |
 La antigua edición de identidad del Director deja de estar permitida. El filtro mantiene bloqueo de perfiles durante MFA pendiente/cambio obligatorio. No se amplían permisos académicos IT.

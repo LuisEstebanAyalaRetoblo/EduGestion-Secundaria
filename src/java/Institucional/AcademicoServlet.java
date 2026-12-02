@@ -32,7 +32,7 @@ public final class AcademicoServlet extends HttpServlet{
             int id=service.ejecutar(a.getId(),op,v);
             req.getSession().setAttribute("exitoAcademico","Operación confirmada en MySQL. Referencia interna: "+id+". Historial conservado.");
             req.getSession().setAttribute("csrfReal",Passwords.temporal());res.sendRedirect(req.getRequestURI());
-        }catch(IllegalArgumentException e){res.setStatus(400);req.setAttribute("error",e.getMessage());doGet(req,res);}
+        }catch(IllegalArgumentException e){res.setStatus(400);req.setAttribute("error",e.getMessage());FormulariosPersona.error(req,v,e);doGet(req,res);}
         catch(SecurityException e){res.sendError(403);}
         catch(SQLException e){fail(res,e);}
     }

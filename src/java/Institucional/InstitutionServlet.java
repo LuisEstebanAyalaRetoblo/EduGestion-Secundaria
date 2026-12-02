@@ -64,7 +64,7 @@ public class InstitutionServlet extends HttpServlet {
             }
             res.sendError(405);
         }catch(CoreService.AccesoDenegado e){res.setStatus(401);req.setAttribute("error",e.getMessage());view(req,res,"login");}
-        catch(IllegalArgumentException e){res.setStatus(400);req.setAttribute("error",e.getMessage());doGet(req,res);}
+        catch(IllegalArgumentException e){res.setStatus(400);req.setAttribute("error",e.getMessage());Map<String,String> values=new HashMap<>();for(String k:Arrays.asList("nombres","apellidos","tipo","numero","pais","nacimiento","correo","telefono","direccion","especialidad"))values.put(k,req.getParameter(k));FormulariosPersona.error(req,values,e);doGet(req,res);}
         catch(SecurityException e){res.sendError(403);}
         catch(SQLException e){diagnostico(e);unavailable(res);}
     }

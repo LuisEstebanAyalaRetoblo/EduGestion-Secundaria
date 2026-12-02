@@ -44,3 +44,6 @@ Requiere autorización expresa del titular. Coordinar previamente la ruta litera
 
 ## Despliegue autorizado — 02/12/2026
 El titular autorizó el ajuste mínimo y reinicio breve del proxy. Se añadió exclusivamente `/institucional/perfil`; se conservó el Quick Tunnel y el enlace existente. El WAR validado se desplegó con JSP precompiladas, sin recompilar ni reiniciar GlassFish/MySQL. No se repitieron las 52 pruebas, ni migraciones o cambios de datos, ni despliegues TEST/DEMO. El artefacto anterior se conserva para reversión. HTTPS login=200 y perfil/MFA anónimos redirigen correctamente a login; clases/vistas de perfiles verificadas contra WAR y bytecode TOTP/enrolamiento intacto. El redespliegue cerró la sesión de Chrome: se solicitó reautenticación personal para completar la comprobación de las pantallas autenticadas. Sin credenciales humanas no se afirma haber guardado una edición real en producción.
+
+## Política actualizada
+Fase 07.1 sustituye la fricción del formulario original: alta inicial y contacto sin verificaciones repetidas; correcciones de identidad existente con justificación y contraseña únicamente al guardar. Véase [Fase 07.1](FASE071.md).

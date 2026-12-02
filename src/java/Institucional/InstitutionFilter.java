@@ -22,6 +22,7 @@ public class InstitutionFilter implements Filter {
         boolean local="127.0.0.1".equals(req.getRemoteAddr()) || "0:0:0:0:0:0:0:1".equals(req.getRemoteAddr()) || "::1".equals(req.getRemoteAddr());
         if(!local || host==null || !host.matches("(?:localhost|127\\.0\\.0\\.1)(?::[0-9]+)?") || req.getHeader("Forwarded")!=null || req.getHeader("X-Forwarded-For")!=null){res.sendError(403);return;}
         try{req.setAttribute(OrigenSolicitud.ATRIBUTO,OrigenSolicitud.clasificar(req));}catch(IOException|SecurityException e){res.sendError(403);return;}
+        req.setAttribute("paisesPersona",Documentos.paises());
         String path=req.getRequestURI().substring(req.getContextPath().length());
         if(!path.matches("/institucional/(?:login|panel|perfil|mfa|it/(?:panel|usuarios|auditoria)|estudiantes|docentes|clave|salir|restablecer|portal/(?:panel|comunicados|reportes|boleta|configuracion|ciclo)|operaciones/(?:horarios|rubrica|evaluaciones|calificaciones|asistencia|solicitudes|resultados|recuperaciones)|academico/(?:configuracion|secciones|cursos|ofertas|apoderados|matriculas|asignaciones|tutorias|fichas))")){res.sendError(404);return;}
         if(!"GET".equals(req.getMethod()) && !"POST".equals(req.getMethod())){res.setHeader("Allow","GET, POST");res.sendError(405);return;}
