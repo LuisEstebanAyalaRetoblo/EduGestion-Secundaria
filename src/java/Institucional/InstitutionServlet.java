@@ -34,7 +34,6 @@ public class InstitutionServlet extends HttpServlet {
                 String p=req.getParameter("password");if(p==null || p.length()>128)throw new CoreService.AccesoDenegado();
                 char[] password=p.toCharArray();Cuenta nueva;try{nueva=service.autenticar(req.getParameter("usuario"),password,OrigenSolicitud.publico(req));}finally{Arrays.fill(password,'\0');}
                 if(OrigenSolicitud.publico(req)&&"IT".equals(nueva.getRol())){
-                    try{if(new MfaStore().stamp(nueva.getId())==null){res.sendError(403,"Configura el segundo factor desde el acceso local.");return;}}catch(Exception e){res.sendError(503);return;}
                     MfaServlet.pending(req,res,nueva);res.sendRedirect(req.getContextPath()+"/institucional/mfa");return;
                 }
                 authenticated(req,res,nueva);res.sendRedirect(req.getContextPath()+(nueva.isCambio()?"/institucional/clave":panel(nueva)));return;
