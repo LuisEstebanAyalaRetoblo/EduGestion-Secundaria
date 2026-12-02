@@ -12,7 +12,7 @@ import javax.servlet.http.*;
 @WebFilter("/institucional/*")
 public class InstitutionFilter implements Filter {
     private final CoreService service=new CoreService();
-    @Override public void init(FilterConfig c){ }
+    @Override public void init(FilterConfig c){ Database.contexto(c.getServletContext().getContextPath()); }
     /** Rechaza roles desconocidos y operaciones ajenas antes de invocar el controlador. */
     @Override public void doFilter(ServletRequest raw,ServletResponse output,FilterChain chain)throws IOException,ServletException {
         raw.setCharacterEncoding("UTF-8");
@@ -22,10 +22,15 @@ public class InstitutionFilter implements Filter {
         boolean local="127.0.0.1".equals(req.getRemoteAddr()) || "0:0:0:0:0:0:0:1".equals(req.getRemoteAddr()) || "::1".equals(req.getRemoteAddr());
         if(!local || host==null || !host.matches("(?:localhost|127\\.0\\.0\\.1)(?::[0-9]+)?") || req.getHeader("Forwarded")!=null || req.getHeader("X-Forwarded-For")!=null){res.sendError(403);return;}
         String path=req.getRequestURI().substring(req.getContextPath().length());
-        if(!path.matches("/institucional/(?:login|panel|estudiantes|docentes|clave|salir|restablecer)")){res.sendError(404);return;}
+        if(!path.matches("/institucional/(?:login|panel|estudiantes|docentes|clave|salir|restablecer|academico/(?:configuracion|secciones|cursos|ofertas|apoderados|matriculas|asignaciones|tutorias|fichas))")){res.sendError(404);return;}
         if(!"GET".equals(req.getMethod()) && !"POST".equals(req.getMethod())){res.setHeader("Allow","GET, POST");res.sendError(405);return;}
         if((path.endsWith("/salir") || path.endsWith("/restablecer")) && !"POST".equals(req.getMethod())){res.sendError(405);return;}
-        if(req.getQueryString()!=null){res.sendError(400);return;}
+        if(req.getQueryString()!=null){
+            if("GET".equals(req.getMethod()) && path.endsWith("/login") && req.getParameterMap().size()==1 && req.getParameterValues("utm_source")!=null && req.getParameterValues("utm_source").length==1 && req.getParameter("utm_source").matches("[A-Za-z0-9._-]{1,100}")){
+                res.sendRedirect(req.getContextPath()+"/institucional/login");return;
+            }
+            res.sendError(400);return;
+        }
         if(req.getContentLengthLong()>16384){res.sendError(413);return;}
         HttpSession session=req.getSession(true);
         if(session.getAttribute("csrfReal")==null)session.setAttribute("csrfReal",Passwords.temporal());
@@ -39,7 +44,7 @@ public class InstitutionFilter implements Filter {
             if(cuenta!=null){Cuenta live=service.vigente(cuenta.getId());if(live==null || live.getVersion()!=cuenta.getVersion()){session.invalidate();cookie(req,res,"",true);res.sendRedirect(req.getContextPath()+"/institucional/login");return;}cuenta=live;session.setAttribute("cuentaReal",live);}
             if(!path.endsWith("/login") && cuenta==null){res.sendRedirect(req.getContextPath()+"/institucional/login");return;}
             if(cuenta!=null && cuenta.isCambio() && !path.endsWith("/clave") && !path.endsWith("/salir")){res.sendRedirect(req.getContextPath()+"/institucional/clave");return;}
-            if(cuenta!=null && (path.endsWith("/estudiantes") || path.endsWith("/docentes") || path.endsWith("/restablecer")) && !"DIRECTOR".equals(cuenta.getRol())){res.sendError(403);return;}
+            if(cuenta!=null && (path.endsWith("/estudiantes") || path.endsWith("/docentes") || path.endsWith("/restablecer") || path.contains("/academico/")) && !"DIRECTOR".equals(cuenta.getRol())){res.sendError(403);return;}
             req.setAttribute("cuenta",cuenta);req.setAttribute("csrf",session.getAttribute("csrfReal"));chain.doFilter(req,res);
         }catch(SQLException e){res.setStatus(503);res.setContentType("text/plain;charset=UTF-8");res.getWriter().write("Servicio institucional no disponible. La demo permanece independiente.");}
     }

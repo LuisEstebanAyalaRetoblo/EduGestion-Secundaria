@@ -1,10 +1,14 @@
+# Estado posterior: V002 y núcleo académico
+
+El núcleo V001 descrito aquí está implementado. La Fase 01 añade catorce tablas y gestión académica: ver [FASE01.md](FASE01.md). Las restricciones y procedimientos de identidad se conservan.
+
 # Núcleo institucional privado
 
 ## Estado y alcance
 
 Esta entrega incorpora un núcleo de identidad independiente de las once pantallas de demostración. El código real utiliza `/WebEducativa/institucional/*`; el ficticio conserva `/WebEducativa/demo/*` sin cambios de catálogo.
 
-La propuesta de 37 tablas continúa siendo un diseño futuro. Esta entrega prepara ocho tablas: seis de identidad/auditoría y dos de soporte. No implementa matrícula, asignaciones, notas, cierres ni recuperaciones reales.
+La propuesta de 37 tablas continúa siendo un diseño futuro. V001 contiene ocho tablas: seis de identidad/auditoría y dos de soporte. V002 implementa matrícula y asignaciones; notas, cierres y recuperaciones siguen pendientes.
 
 La validación ejecutada se registra separadamente en `PRUEBAS_IDENTIDAD.md`. La presencia de código no implica una prueba aprobada.
 

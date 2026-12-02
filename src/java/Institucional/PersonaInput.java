@@ -9,7 +9,9 @@ public final class PersonaInput {
     final String nombres,apellidos,tipo,numero,pais,correo,telefono,direccion,especialidad;
     final LocalDate nacimiento;
     /** Valida formatos estructurales; no consulta padrones ni acredita identidad documental. */
-    public PersonaInput(Map<String,String> m,boolean docente) {
+    public PersonaInput(Map<String,String> m,boolean docente) { this(m,docente,!docente); }
+    /** Variante para apoderados: nacimiento opcional, sin cambiar validación de estudiantes. */
+    public PersonaInput(Map<String,String> m,boolean docente,boolean nacimientoObligatorio) {
         nombres=text(m,"nombres",100,true);apellidos=text(m,"apellidos",100,true);
         tipo=text(m,"tipo",12,true);numero=text(m,"numero",30,true).toUpperCase(Locale.ROOT);
         pais="PASAPORTE".equals(tipo)?text(m,"pais",2,true).toUpperCase(Locale.ROOT):"PE";
@@ -22,7 +24,7 @@ public final class PersonaInput {
         if(!correo.isEmpty() && !correo.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) throw new IllegalArgumentException("El correo no tiene un formato válido.");
         if(!telefono.isEmpty() && !telefono.matches("[+0-9() .-]{6,25}")) throw new IllegalArgumentException("El teléfono no tiene un formato válido.");
         direccion=text(m,"direccion",255,false);especialidad=text(m,"especialidad",150,docente);
-        String fecha=text(m,"nacimiento",10,!docente);
+        String fecha=text(m,"nacimiento",10,nacimientoObligatorio);
         try { nacimiento=fecha.isEmpty()?null:LocalDate.parse(fecha); }
         catch(java.time.DateTimeException e) { throw new IllegalArgumentException("La fecha de nacimiento no es válida."); }
         if(nacimiento!=null && (nacimiento.isAfter(LocalDate.now()) || nacimiento.isBefore(LocalDate.of(1900,1,1)))) throw new IllegalArgumentException("Revisa la fecha de nacimiento.");

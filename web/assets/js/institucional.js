@@ -14,3 +14,5 @@
         field.title = type.value === 'DNI' ? 'DNI: ocho dígitos, incluidos ceros iniciales' : 'Formato alfanumérico según el tipo de documento';
     });
 }());
+
+var menuButton=document.getElementById('menuButton');if(menuButton)menuButton.addEventListener('click',function(){var nav=document.getElementById('navigation');var shown=nav.classList.toggle('open');menuButton.setAttribute('aria-expanded',String(shown));});

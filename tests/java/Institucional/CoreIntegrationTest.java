@@ -14,7 +14,7 @@ import java.util.regex.*;
  * Nunca conoce ni usa la contraseña del Director configurado por el propietario.
  */
 public final class CoreIntegrationTest {
-    private static final String BASE="http://127.0.0.1:8080/WebEducativa";
+    private static final String BASE="http://127.0.0.1:8080/WebEducativaTest";
     private static final List<Integer> FIXTURES=new ArrayList<>();
     private static final List<String> SECRETS=new ArrayList<>();
     private static int checks=0;
@@ -38,6 +38,7 @@ public final class CoreIntegrationTest {
         if(args.length!=2)throw new IllegalArgumentException("Requiere modo y marcador fuera del repositorio.");
         if("--verify-persisted".equals(args[0])){persisted(Paths.get(args[1]));return;}
         if(!"--run".equals(args[0]))throw new IllegalArgumentException("Modo no permitido.");
+        try(Connection safety=Database.open()){if(!"educagestion_test".equals(safety.getCatalog()))throw new IllegalStateException("Pruebas solo sobre educagestion_test.");}
         String nonce=UUID.randomUUID().toString().replace("-","").substring(0,12);
         String adminName="qa-"+nonce,adminPassword=secret();int admin;
         try(Connection c=Database.open()){c.setAutoCommit(false);admin=new IdentityDao().usuario(c,null,"DIRECTOR",adminName,Passwords.hash(adminPassword.toCharArray()),true);new AuditDao().registrar(c,admin,"TEST_INICIO","usuarios",Integer.toString(admin),"{}","Identidad sintética temporal para pruebas locales");c.commit();FIXTURES.add(admin);}
@@ -107,6 +108,6 @@ public final class CoreIntegrationTest {
     private static int userId(String name)throws SQLException{try(Connection c=Database.open();PreparedStatement p=c.prepareStatement("SELECT id FROM usuarios WHERE usuario=?")){p.setString(1,name);try(ResultSet r=p.executeQuery()){check(r.next(),"Cuenta guardada");return r.getInt(1);}}}
     private static boolean document(String value)throws SQLException{try(Connection c=Database.open();PreparedStatement p=c.prepareStatement("SELECT COUNT(*) FROM personas WHERE numero_documento=?")){p.setString(1,value);try(ResultSet r=p.executeQuery()){r.next();return r.getInt(1)>0;}}}
     private static boolean hasProfile(int id,String table)throws SQLException{if(!Arrays.asList("estudiantes","docentes").contains(table))throw new IllegalArgumentException();try(Connection c=Database.open();PreparedStatement p=c.prepareStatement("SELECT COUNT(*) FROM "+table+" WHERE id_usuario=?")){p.setInt(1,id);try(ResultSet r=p.executeQuery()){r.next();return r.getInt(1)==1;}}}
-    private static void persisted(Path file)throws Exception{Properties p=new Properties();try(InputStream in=Files.newInputStream(file)){p.load(in);}check(hasProfile(Integer.parseInt(p.getProperty("student")),"estudiantes"),"Estudiante persiste tras reinicio");check(hasProfile(Integer.parseInt(p.getProperty("teacher")),"docentes"),"Docente persiste tras reinicio");System.out.println("OK: registros persisten en MySQL después del reinicio verificado de GlassFish.");}
+    private static void persisted(Path file)throws Exception{Properties p=new Properties();try(InputStream in=Files.newInputStream(file)){p.load(in);}check(hasProfile(Integer.parseInt(p.getProperty("student")),"estudiantes"),"Estudiante persiste tras reinicio");check(hasProfile(Integer.parseInt(p.getProperty("teacher")),"docentes"),"Docente persiste tras reinicio");System.out.println("OK: registros persisten en MySQL; la recarga o reinicio se comprueba externamente.");}
     private static void check(boolean ok,String message){if(!ok)throw new AssertionError(message);checks++;}
 }

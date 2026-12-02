@@ -17,7 +17,10 @@ public class InstitutionServlet extends HttpServlet {
         try{
             if("login".equals(page) && cuenta!=null){res.sendRedirect(req.getContextPath()+"/institucional/panel");return;}
             if("estudiantes".equals(page) || "docentes".equals(page))req.setAttribute("registros",service.listar(cuenta.getId(),"docentes".equals(page)?"DOCENTE":"ESTUDIANTE"));
-            if("panel".equals(page) && "DIRECTOR".equals(cuenta.getRol())){req.setAttribute("totalEstudiantes",service.listar(cuenta.getId(),"ESTUDIANTE").size());req.setAttribute("totalDocentes",service.listar(cuenta.getId(),"DOCENTE").size());}
+            if("panel".equals(page) && "DIRECTOR".equals(cuenta.getRol())){
+                Map<String,Object> data=new AcademicoService().consultar(cuenta.getId());req.setAttribute("academia",data);
+                req.setAttribute("totalEstudiantes",((List<?>)data.get("estudiantes")).size());req.setAttribute("totalDocentes",((List<?>)data.get("docentes")).size());
+            }
             if("panel".equals(page) && !"DIRECTOR".equals(cuenta.getRol()))req.setAttribute("perfil",service.perfil(cuenta.getId()));
             view(req,res,page);
         }catch(SQLException e){diagnostico(e);unavailable(res);}

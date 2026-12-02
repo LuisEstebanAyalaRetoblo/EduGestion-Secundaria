@@ -69,7 +69,18 @@
         </javac>
         <java classname="Institucional.CoreIntegrationTest" fork="true" failonerror="true" jvm="${jdk.home}/bin/java">
             <classpath><pathelement location=".dev-build/identity-classes"/><pathelement location=".dev-build/identity-test"/><pathelement location="${mysql.connector.jar}"/></classpath>
-            <arg value="--run"/><arg value="${java.io.tmpdir}/edugestion-identity-test.properties"/>
+            <sysproperty key="edugestion.config" value="${user.home}/.config/edugestion/database-test.properties"/><arg value="--run"/><arg value="${java.io.tmpdir}/edugestion-identity-test.properties"/>
+        </java>
+    </target>
+
+    <target name="academic-integration" depends="identity-classes" description="Pruebas académicas solo en la base y despliegue aislados.">
+        <mkdir dir=".dev-build/identity-test"/>
+        <javac srcdir="tests/java" destdir=".dev-build/identity-test" includes="Institucional/CoreIntegrationTest.java,Institucional/AcademicoIntegrationTest.java" source="1.8" target="1.8" encoding="UTF-8" includeantruntime="false" fork="true" executable="${javac.path}">
+            <classpath><pathelement location=".dev-build/identity-classes"/></classpath>
+        </javac>
+        <java classname="Institucional.AcademicoIntegrationTest" fork="true" failonerror="true" jvm="${jdk.home}/bin/java">
+            <classpath><pathelement location=".dev-build/identity-classes"/><pathelement location=".dev-build/identity-test"/><pathelement location="${mysql.connector.jar}"/></classpath>
+            <sysproperty key="edugestion.config" value="${user.home}/.config/edugestion/database-test.properties"/>
         </java>
     </target>
 

@@ -13,9 +13,12 @@ import java.util.Properties;
 /** Conexión institucional independiente de la demo y del JDBC legado. */
 public final class Database {
     private Database() { }
+    private static volatile boolean testContext;
+    static void contexto(String path){testContext="/WebEducativaTest".equals(path);}
     /** @return ruta privada; puede elegirse con -Dedugestion.config o EDUGESTION_CONFIG. */
     public static Path configPath() {
         String configured=System.getProperty("edugestion.config",System.getenv("EDUGESTION_CONFIG"));
+        if(testContext)return Paths.get(System.getProperty("user.home"),".config","edugestion","database-test.properties");
         return configured==null ? Paths.get(System.getProperty("user.home"),".config","edugestion","database.properties") : Paths.get(configured);
     }
     /** Abre una conexión TLS validando la CA local; no usa root ni variables con contraseñas. */

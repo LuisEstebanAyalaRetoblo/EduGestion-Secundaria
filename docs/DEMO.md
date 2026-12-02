@@ -1,3 +1,5 @@
+> Este documento describe exclusivamente la demo ficticia. Para el estado institucional actual, consultar FASE01.md.
+
 # Guion de exposición y alcance verificable
 
 ## Recorrido de cinco minutos
