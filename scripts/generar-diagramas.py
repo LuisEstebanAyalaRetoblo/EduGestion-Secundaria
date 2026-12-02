@@ -33,6 +33,7 @@ portal={'institucion','comunicados','comunicados_versiones','comunicados_lectura
 sql=(out/'esquema-bd.sql').read_text();tables=re.findall(r'^CREATE TABLE `(\w+)`',sql,re.M)
 modules={'identidad':identity,'administracion_academica':admin,'operaciones_academicas':set(tables)-identity-admin-portal,'integracion_institucional':portal}
 m=['flowchart LR']
+if "'IT'" in sql:m.append('  %% V006: IT amplía roles en identidad; no añade tablas ni relaciones ficticias.')
 for module,items in modules.items():
  m.append('  subgraph '+module)
  for table in sorted(items):m.append('    '+table+'["'+table+'"]')

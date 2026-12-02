@@ -5,7 +5,7 @@ import java.sql.*;import java.time.*;import java.util.*;
 public final class PortalService{
  private final AcademicoDao d=new AcademicoDao();private final AuditDao audit;
  public PortalService(){this(new AuditDao());}public PortalService(AuditDao a){audit=a;}
- Cuenta cuenta(Connection c,int actor)throws SQLException{Cuenta a=new IdentityDao().cuenta(c,actor,false);if(a==null||a.isCambio())throw new SecurityException();return a;}
+ Cuenta cuenta(Connection c,int actor)throws SQLException{Cuenta a=new IdentityDao().cuenta(c,actor,false);if(a==null||a.isCambio()||!Arrays.asList("DIRECTOR","DOCENTE","ESTUDIANTE").contains(a.getRol()))throw new SecurityException();return a;}
  void director(Cuenta a){if(!"DIRECTOR".equals(a.getRol()))throw new SecurityException();}
  int id(Map<String,String> v,String k,boolean optional){String s=v.get(k);if(optional&&(s==null||s.isEmpty()||s.equals("0")))return 0;try{int i=Integer.parseInt(s);if(i>0)return i;}catch(Exception e){ }throw new IllegalArgumentException("Selecciona "+k+".");}
  private String txt(Map<String,String> v,String k,int max,boolean required){String s=v.getOrDefault(k,"").trim();if((required&&s.isEmpty())||s.length()>max||s.chars().anyMatch(c->Character.isISOControl(c)&&c!='\n'&&c!='\r'&&c!='\t'))throw new IllegalArgumentException("Revisa "+k+".");return s;}

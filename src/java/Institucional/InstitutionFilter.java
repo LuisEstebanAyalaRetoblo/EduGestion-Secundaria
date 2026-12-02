@@ -22,7 +22,7 @@ public class InstitutionFilter implements Filter {
         boolean local="127.0.0.1".equals(req.getRemoteAddr()) || "0:0:0:0:0:0:0:1".equals(req.getRemoteAddr()) || "::1".equals(req.getRemoteAddr());
         if(!local || host==null || !host.matches("(?:localhost|127\\.0\\.0\\.1)(?::[0-9]+)?") || req.getHeader("Forwarded")!=null || req.getHeader("X-Forwarded-For")!=null){res.sendError(403);return;}
         String path=req.getRequestURI().substring(req.getContextPath().length());
-        if(!path.matches("/institucional/(?:login|panel|estudiantes|docentes|clave|salir|restablecer|portal/(?:panel|comunicados|reportes|boleta|configuracion|ciclo)|operaciones/(?:horarios|rubrica|evaluaciones|calificaciones|asistencia|solicitudes|resultados|recuperaciones)|academico/(?:configuracion|secciones|cursos|ofertas|apoderados|matriculas|asignaciones|tutorias|fichas))")){res.sendError(404);return;}
+        if(!path.matches("/institucional/(?:login|panel|it/(?:panel|usuarios|auditoria)|estudiantes|docentes|clave|salir|restablecer|portal/(?:panel|comunicados|reportes|boleta|configuracion|ciclo)|operaciones/(?:horarios|rubrica|evaluaciones|calificaciones|asistencia|solicitudes|resultados|recuperaciones)|academico/(?:configuracion|secciones|cursos|ofertas|apoderados|matriculas|asignaciones|tutorias|fichas))")){res.sendError(404);return;}
         if(!"GET".equals(req.getMethod()) && !"POST".equals(req.getMethod())){res.setHeader("Allow","GET, POST");res.sendError(405);return;}
         if((path.endsWith("/salir") || path.endsWith("/restablecer")) && !"POST".equals(req.getMethod())){res.sendError(405);return;}
         if(req.getQueryString()!=null){
@@ -44,6 +44,8 @@ public class InstitutionFilter implements Filter {
             if(cuenta!=null){Cuenta live=service.vigente(cuenta.getId());if(live==null || live.getVersion()!=cuenta.getVersion()){session.invalidate();cookie(req,res,"",true);res.sendRedirect(req.getContextPath()+"/institucional/login");return;}cuenta=live;session.setAttribute("cuentaReal",live);}
             if(!path.endsWith("/login") && cuenta==null){res.sendRedirect(req.getContextPath()+"/institucional/login");return;}
             if(cuenta!=null && cuenta.isCambio() && !path.endsWith("/clave") && !path.endsWith("/salir")){res.sendRedirect(req.getContextPath()+"/institucional/clave");return;}
+            if(cuenta!=null&&path.startsWith("/institucional/it/")&&!"IT".equals(cuenta.getRol())){res.sendError(403);return;}
+            if(cuenta!=null&&"IT".equals(cuenta.getRol())&&!(path.startsWith("/institucional/it/")||path.matches("/institucional/(?:login|panel|clave|salir)"))){res.sendError(403);return;}
             if(cuenta!=null && (path.endsWith("/estudiantes") || path.endsWith("/docentes") || path.endsWith("/restablecer") || path.contains("/academico/")) && !"DIRECTOR".equals(cuenta.getRol())){res.sendError(403);return;}
             if(cuenta!=null)req.setAttribute("institucion",new PortalService().configuracion());
             req.setAttribute("cuenta",cuenta);req.setAttribute("csrf",session.getAttribute("csrfReal"));chain.doFilter(req,res);

@@ -6,7 +6,7 @@ import java.sql.*;import java.time.*;import java.math.*;import java.util.*;
 public final class OperacionesService{
  final AcademicoDao d=new AcademicoDao();final AuditDao audit;
  public OperacionesService(){this(new AuditDao());}public OperacionesService(AuditDao a){audit=a;}
- private Cuenta cuenta(Connection c,int id)throws SQLException{Cuenta a=new IdentityDao().cuenta(c,id,false);if(a==null||a.isCambio())throw new SecurityException();return a;}
+ private Cuenta cuenta(Connection c,int id)throws SQLException{Cuenta a=new IdentityDao().cuenta(c,id,false);if(a==null||a.isCambio()||!Arrays.asList("DIRECTOR","DOCENTE","ESTUDIANTE").contains(a.getRol()))throw new SecurityException();return a;}
  private void rol(Cuenta a,String role){if(!role.equals(a.getRol()))throw new SecurityException();}
  private int n(Map<String,Object> m,String k){return ((Number)m.get(k)).intValue();}
  private BigDecimal b(Object value){return value==null?null:new BigDecimal(value.toString());}

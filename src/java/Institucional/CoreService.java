@@ -58,6 +58,14 @@ public final class CoreService {
         try(Connection c=Database.open()){
             c.setAutoCommit(false);
             try {
+                Credenciales created=registrarEnConexion(c,actor,rol,input);
+                c.commit();return created;
+            }catch(SQLException|RuntimeException e){c.rollback();if(e instanceof SQLException && "23000".equals(((SQLException)e).getSQLState()))throw new IllegalArgumentException("El documento o la cuenta ya están registrados. No se modificaron datos existentes.");throw e;}
+        }
+    }
+    /** Alta compartida, participa en la transacción del llamador. */
+    Credenciales registrarEnConexion(Connection c,int actor,String rol,PersonaInput input)throws SQLException{
+        if(!Arrays.asList("DOCENTE","ESTUDIANTE").contains(rol))throw new SecurityException();
                 director(c,actor);int persona=dao.persona(c,input);String temporal=Passwords.temporal();
                 String usuario=null;int id=0;String hash=Passwords.hash(temporal.toCharArray());
                 for(int intento=0;intento<5;intento++){
@@ -66,9 +74,7 @@ public final class CoreService {
                 }
                 dao.perfil(c,persona,id,rol,input.especialidad);
                 audit.registrar(c,actor,"REGISTRAR_"+rol,"usuarios",Integer.toString(id),"{\"persona_id\":"+persona+",\"rol\":\""+rol+"\",\"cambio_obligatorio\":true}","Alta institucional sin matrícula ni asignación");
-                c.commit();return new Credenciales(id,usuario,temporal);
-            }catch(SQLException|RuntimeException e){c.rollback();if(e instanceof SQLException && "23000".equals(((SQLException)e).getSQLState()))throw new IllegalArgumentException("El documento o la cuenta ya están registrados. No se modificaron datos existentes.");throw e;}
-        }
+        return new Credenciales(id,usuario,temporal);
     }
     /** Director: emite un secreto nuevo una vez y revoca las sesiones anteriores. */
     public Credenciales restablecer(int actor,int objetivo,String motivo)throws SQLException {
@@ -108,6 +114,6 @@ public final class CoreService {
     public Map<String,Object> perfil(int actor)throws SQLException{try(Connection c=Database.open()){if(dao.cuenta(c,actor,false)==null)throw new SecurityException();return dao.propio(c,actor);}}
     /** Registra cierre de sesión sin impedir que se invalide si falla la base. */
     public void salir(int actor)throws SQLException{try(Connection c=Database.open()){audit.registrar(c,actor,"LOGOUT","usuarios",Integer.toString(actor),"{}","Cierre solicitado por el titular");}}
-    private void director(Connection c,int actor)throws SQLException{Cuenta a=dao.cuenta(c,actor,true);if(a==null || !"DIRECTOR".equals(a.getRol()) || a.isCambio())throw new SecurityException("Operación reservada a Dirección.");}
-    private String digest(String s){try{byte[] b=MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8));StringBuilder out=new StringBuilder();for(byte x:b)out.append(String.format("%02x",x));return out.toString();}catch(java.security.NoSuchAlgorithmException e){throw new IllegalStateException(e);}}
+    private void director(Connection c,int actor)throws SQLException{Cuenta a=dao.cuenta(c,actor,true);if(a==null || !Arrays.asList("DIRECTOR","IT").contains(a.getRol()) || a.isCambio())throw new SecurityException("Operación reservada a Dirección.");}
+    static String digest(String s){try{byte[] b=MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8));StringBuilder out=new StringBuilder();for(byte x:b)out.append(String.format("%02x",x));return out.toString();}catch(java.security.NoSuchAlgorithmException e){throw new IllegalStateException(e);}}
 }
