@@ -2,7 +2,7 @@
 
 Aplicación de Integrador I con **Java 8, Java EE 7 (`javax.*`), JSP, Servlets, servicios, DAO, JDBC, MySQL 8.4 y GlassFish 4.1.1**. Contexto `/WebEducativa`; compilación con Apache Ant.
 
-## Estado implementado — Fase 01
+## Núcleo administrativo — Fase 01 (conservado)
 
 El módulo institucional privado permite:
 
@@ -15,9 +15,21 @@ El módulo institucional privado permite:
 - Asignar responsables docentes y tutores, conservar reemplazos y consultar carga vigente.
 - Auditar las operaciones confirmadas dentro de sus transacciones.
 
-La base institucional tiene **22 tablas: ocho de V001 y catorce de V002**. La propuesta previa de 37 tablas sigue siendo un antecedente, no una implementación automática.
+La Fase 01 contiene 22 tablas (V001/V002); V003 añade 18 de operaciones, para un total de **40 tablas**. La propuesta previa de 37 tablas sigue siendo un antecedente, no una implementación automática.
 
 La demo conserva once pantallas con datos ficticios y sin persistencia. Nunca utiliza los registros institucionales.
+
+## Operaciones académicas — Fase 02
+
+Horarios persistentes sin solapamientos de docente/aula/sección; rúbrica institucional versionada; evaluaciones y notas en borrador/publicadas; simulador estudiantil sin escrituras; asistencia por clase e historial; cierres y correcciones autorizados; resultados trimestrales/anuales y recuperación exclusivamente anual, con política A/B/C elegida por el Director.
+
+Las ponderaciones iniciales de MySQL son 30 % tareas, 30 % prácticas y 40 % exámenes. Los pendientes aportan cero provisional conservando su estado; el alumno nunca recibe valores de borradores. Motor BigDecimal común: dos decimales HALF_UP y luego entero HALF_UP para oficiales. Aprobación oficial desde 12.
+
+Rutas `/WebEducativa/institucional/operaciones/`: `horarios`, `rubrica`, `evaluaciones`, `calificaciones`, `asistencia`, `solicitudes`, `resultados`, `recuperaciones`. Accesibles desde los paneles, con permisos y propiedad validados en el servidor.
+
+[Modelo, reglas, respaldo, pruebas y límites de Fase 02](docs/FASE02.md).
+
+Validación final: 141 comprobaciones de identidad, 65 administrativas y 78 de operaciones aprobadas en la base aislada; compilación y despliegue local verificados. Se preservaron las cuentas existentes. No se hizo push.
 
 ## Acceso local
 
@@ -27,7 +39,7 @@ La demo conserva once pantallas con datos ficticios y sin persistencia. Nunca ut
 - Registro de identidad: `/WebEducativa/institucional/estudiantes` y `/WebEducativa/institucional/docentes`.
 - Demo: http://127.0.0.1:8080/WebEducativa/demo/inicio
 
-Los módulos académicos exigen DIRECTOR en filtro y servicio. DOCENTE y ESTUDIANTE mantienen sus paneles/perfiles; sus pantallas académicas completas corresponden a la fase siguiente. No se publican credenciales predeterminadas.
+Los módulos académicos exigen DIRECTOR en filtro y servicio. DOCENTE y ESTUDIANTE mantienen sus paneles/perfiles; sus operaciones académicas están disponibles en Fase 02. No se publican credenciales predeterminadas.
 
 Las URL institucionales no admiten parámetros arbitrarios. El login acepta únicamente el seguimiento `utm_source` validado para redirigir inmediatamente a su URL limpia; no relaja autenticación ni acepta IDs en URL.
 
@@ -59,7 +71,7 @@ El build valida la versión y la integridad fijada del controlador externo. No d
 
 ```sh
 "$JAVA8_HOME/bin/java" -jar "$ANT_HOME/lib/ant-launcher.jar" -f build-vscode.xml verify
-"$JAVA8_HOME/bin/java" -jar "$ANT_HOME/lib/ant-launcher.jar" -f build-vscode.xml identity-test demo-test war
+"$JAVA8_HOME/bin/java" -jar "$ANT_HOME/lib/ant-launcher.jar" -f build-vscode.xml identity-test demo-test operaciones-test war
 ```
 
 Salida: `dist-vscode/WebEducativa.war`. El build no inicia servicios ni despliega automáticamente.
@@ -67,7 +79,7 @@ Salida: `dist-vscode/WebEducativa.war`. El build no inicia servicios ni desplieg
 Las pruebas de integración **solo escriben en `educagestion_test` y utilizan `/WebEducativaTest`**. Requieren esa base/configuración privada y un despliegue aislado previo; no se ejecutan contra `director1`.
 
 ```sh
-"$JAVA8_HOME/bin/java" -jar "$ANT_HOME/lib/ant-launcher.jar" -f build-vscode.xml -Didentity.integration.confirm=true identity-integration academic-integration
+"$JAVA8_HOME/bin/java" -jar "$ANT_HOME/lib/ant-launcher.jar" -f build-vscode.xml -Didentity.integration.confirm=true identity-integration academic-integration operaciones-integration
 ```
 
 La configuración de prueba se encuentra fuera del repositorio, en `~/.config/edugestion/database-test.properties`. Las cuentas TEST se inactivan; sus datos se preservan. Nunca usar las pruebas como inicializador de producción.
@@ -75,7 +87,7 @@ La configuración de prueba se encuentra fuera del repositorio, en `~/.config/ed
 ## Migraciones y despliegue
 
 - V001 inicializa exclusivamente una base nueva/vacía. No repetirla sobre la instalación existente.
-- V002 es aditiva y requiere respaldo consistente verificado. No contiene borrados ni reseteos de cuentas.
+- V002 y V003 son aditivas y requieren respaldo consistente verificado. No contienen borrados ni reseteos de cuentas.
 - La cuenta operativa no ejecuta DDL: aplicar migraciones con una cuenta administrativa desde una terminal local con entrada oculta.
 - La fase añade permisos SELECT/INSERT/UPDATE por tabla; roles y migraciones solo SELECT, grados SELECT/UPDATE, auditoría solo INSERT. No concede DELETE ni GRANT OPTION a la aplicación.
 
@@ -94,8 +106,8 @@ Despliegue, con listeners ya restringidos a 127.0.0.1:
 - [Registro histórico de pruebas](docs/PRUEBAS_IDENTIDAD.md).
 - [Alcance exclusivo de la demo](docs/DEMO.md).
 
-Pendientes: horarios y detección completa de conflictos, evaluaciones y anulaciones autorizadas, notas versionadas, asistencia real, cierres y correcciones, recuperaciones, promedios y reportes académicos, publicación institucional segura. No se presentan como terminados. No se crean horarios ficticios al asignar un docente.
+Pendientes para Fase 03: comunicados, reportes exportables y paneles consolidados avanzados. La anulación de evaluaciones, reapertura extraordinaria y publicación institucional segura tampoco se presentan como implementadas. Registrar un docente no crea horarios ficticios.
 
-El informe académico original se conserva intacto. V002 desarrolla parte de su alcance y preserva las mejoras posteriores: separación persona/cuenta, PBKDF2, historial y auditoría. No sustituye los diagramas originales.
+El informe académico original se conserva intacto. V002/V003 desarrollan su alcance académico y preserva las mejoras posteriores: separación persona/cuenta, PBKDF2, historial y auditoría. No sustituye los diagramas originales.
 
 Bootstrap 5.3.3 y su licencia MIT se conservan en `web/assets/vendor/bootstrap/`. El repositorio no añade una licencia general de reutilización. GitHub aloja el código, no ejecuta esta aplicación Java EE.

@@ -84,6 +84,17 @@
         </java>
     </target>
 
+    <target name="operaciones-test" depends="identity-classes" description="Motor BigDecimal sin base de datos.">
+        <mkdir dir=".dev-build/identity-test"/>
+        <javac srcdir="tests/java" destdir=".dev-build/identity-test" includes="Institucional/PromediosTest.java" source="1.8" target="1.8" encoding="UTF-8" includeantruntime="false" fork="true" executable="${javac.path}"><classpath><pathelement location=".dev-build/identity-classes"/></classpath></javac>
+        <java classname="Institucional.PromediosTest" fork="true" failonerror="true" jvm="${jdk.home}/bin/java"><classpath><pathelement location=".dev-build/identity-classes"/><pathelement location=".dev-build/identity-test"/></classpath></java>
+    </target>
+    <target name="operaciones-integration" depends="identity-classes" description="Operaciones reales solo en educagestion_test.">
+        <mkdir dir=".dev-build/identity-test"/>
+        <javac srcdir="tests/java" destdir=".dev-build/identity-test" includes="Institucional/CoreIntegrationTest.java,Institucional/OperacionesIntegrationTest.java" source="1.8" target="1.8" encoding="UTF-8" includeantruntime="false" fork="true" executable="${javac.path}"><classpath><pathelement location=".dev-build/identity-classes"/></classpath></javac>
+        <java classname="Institucional.OperacionesIntegrationTest" fork="true" failonerror="true" jvm="${jdk.home}/bin/java"><classpath><pathelement location=".dev-build/identity-classes"/><pathelement location=".dev-build/identity-test"/><pathelement location="${mysql.connector.jar}"/></classpath><sysproperty key="edugestion.config" value="${user.home}/.config/edugestion/database-test.properties"/></java>
+    </target>
+
     <target name="demo-test" depends="verify" description="Comprueba datos de muestra sin iniciar servicios ni conectar a MySQL.">
         <mkdir dir=".dev-build/demo-test"/>
         <javac destdir=".dev-build/demo-test" includes="Demo/DatosDemo.java,Demo/DatosDemoTest.java"

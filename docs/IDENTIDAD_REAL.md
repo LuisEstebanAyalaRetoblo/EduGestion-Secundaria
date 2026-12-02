@@ -1,3 +1,5 @@
+> Estado actual: las operaciones de Fase 02 y V003 se documentan en FASE02.md. La seguridad de identidad descrita aquí se conserva.
+
 # Estado posterior: V002 y núcleo académico
 
 El núcleo V001 descrito aquí está implementado. La Fase 01 añade catorce tablas y gestión académica: ver [FASE01.md](FASE01.md). Las restricciones y procedimientos de identidad se conservan.

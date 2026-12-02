@@ -1,3 +1,5 @@
+> Documento histórico de Fase 01. Para operaciones académicas y estado posterior, consultar FASE02.md.
+
 # Fase 01 — Núcleo académico institucional
 
 Fecha: 2 de diciembre de 2026. Referencia: Informe_Tecnico_EduGestion_Avance2.docx y reglas acordadas de matrícula anual, tres trimestres, historial, apoderado principal y permisos de Director. El documento académico original no se modifica.

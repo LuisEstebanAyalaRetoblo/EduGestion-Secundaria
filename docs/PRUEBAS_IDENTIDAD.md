@@ -76,3 +76,7 @@ Para acceso manual: esperar a que venza el bloqueo sin seguir intentando, abrir 
 ## Fase 01 — aislamiento y regresión del 2 de diciembre de 2026
 
 Desde esta fase, CoreIntegrationTest exige educagestion_test y utiliza WebEducativaTest. La contraseña del Director institucional no se conoce ni se utiliza. La batería final pasó 141 comprobaciones de identidad y 65 académicas. Compilación, unitarias, demo y persistencia tras redespliegue también se verificaron. Véase FASE01.md para respaldos, concurrencia, rutas, fallos corregidos, datos preservados y límites del alcance. Estos resultados no sustituyen las pruebas académicas de la siguiente fase ni una auditoría de seguridad exhaustiva.
+
+## Fase 02 — regresión del 2 de diciembre de 2026
+
+La regresión consolidada posterior a V003 pasó 141 comprobaciones de identidad, 65 administrativas y 78 de operaciones. Además pasaron compilación, unitarias del motor, demo, comprobación de persistencia tras redespliegue y revisión visual sanitizada. Todo lo que genera datos se ejecutó en educagestion_test, nunca con director1. Los detalles, reglas nuevas y limitaciones se encuentran en FASE02.md.

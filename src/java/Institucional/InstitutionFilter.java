@@ -22,7 +22,7 @@ public class InstitutionFilter implements Filter {
         boolean local="127.0.0.1".equals(req.getRemoteAddr()) || "0:0:0:0:0:0:0:1".equals(req.getRemoteAddr()) || "::1".equals(req.getRemoteAddr());
         if(!local || host==null || !host.matches("(?:localhost|127\\.0\\.0\\.1)(?::[0-9]+)?") || req.getHeader("Forwarded")!=null || req.getHeader("X-Forwarded-For")!=null){res.sendError(403);return;}
         String path=req.getRequestURI().substring(req.getContextPath().length());
-        if(!path.matches("/institucional/(?:login|panel|estudiantes|docentes|clave|salir|restablecer|academico/(?:configuracion|secciones|cursos|ofertas|apoderados|matriculas|asignaciones|tutorias|fichas))")){res.sendError(404);return;}
+        if(!path.matches("/institucional/(?:login|panel|estudiantes|docentes|clave|salir|restablecer|operaciones/(?:horarios|rubrica|evaluaciones|calificaciones|asistencia|solicitudes|resultados|recuperaciones)|academico/(?:configuracion|secciones|cursos|ofertas|apoderados|matriculas|asignaciones|tutorias|fichas))")){res.sendError(404);return;}
         if(!"GET".equals(req.getMethod()) && !"POST".equals(req.getMethod())){res.setHeader("Allow","GET, POST");res.sendError(405);return;}
         if((path.endsWith("/salir") || path.endsWith("/restablecer")) && !"POST".equals(req.getMethod())){res.sendError(405);return;}
         if(req.getQueryString()!=null){

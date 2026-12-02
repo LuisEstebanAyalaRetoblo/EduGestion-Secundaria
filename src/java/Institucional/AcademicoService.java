@@ -21,7 +21,7 @@ public final class AcademicoService {
         if(op==null)throw new IllegalArgumentException("Falta la operación académica.");
         v=new HashMap<>(v);
         try(Connection c=Database.open()){c.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);c.setAutoCommit(false);try{
-            director(c,actor);int id;
+            director(c,actor);if(operaciones(c))dao.one(c,"SELECT id FROM configuracion_operativa WHERE id=1 FOR UPDATE");int id;
             switch(op){
             case "anio":id=anio(c,v);break;
             case "aula":id=aula(c,v);break;
@@ -101,7 +101,7 @@ public final class AcademicoService {
         dao.update(c,"INSERT INTO estudiante_apoderado(id_estudiante,id_apoderado,parentesco) VALUES(?,?,?) ON DUPLICATE KEY UPDATE parentesco=VALUES(parentesco),activo=1",student,guardian,text(v,"parentesco",40));return student;
     }
     private int matricular(Connection c,int actor,Map<String,String> v)throws SQLException{
-        int student=id(v,"id_estudiante"),sec=id(v,"id_seccion"),guardian=id(v,"id_apoderado");student(c,student);Map<String,Object> s=section(c,sec);int year=n(s,"id_anio");
+        int student=id(v,"id_estudiante"),sec=id(v,"id_seccion"),guardian=id(v,"id_apoderado");student(c,student);Map<String,Object> s=section(c,sec);int year=n(s,"id_anio");congelada(c,sec);
         if(optional(v,"id_anio")!=0 && id(v,"id_anio")!=year || optional(v,"id_grado")!=0 && id(v,"id_grado")!=n(s,"id_grado"))throw new IllegalArgumentException("La sección debe corresponder al año y grado seleccionados.");
         dao.one(c,"SELECT id FROM anios_escolares WHERE id=? AND estado='ABIERTO'",year);guardian(c,student,guardian);
         if(count(c,"SELECT COUNT(*) n FROM matriculas WHERE id_estudiante=? AND id_anio=?",student,year)>0)throw new IllegalArgumentException("Ya existe una matrícula anual para el estudiante. Usa traslado o consulta su historial.");
@@ -112,7 +112,7 @@ public final class AcademicoService {
     private int trasladar(Connection c,int actor,Map<String,String> v)throws SQLException{
         int id=id(v,"id_matricula"),dest=id(v,"id_seccion");String reason=motivo(v);Map<String,Object> m=dao.one(c,"SELECT * FROM matriculas WHERE id=? AND estado='ACTIVA' FOR UPDATE",id);
         Map<String,Object> old=dao.one(c,"SELECT * FROM historial_secciones WHERE id_matricula=? AND fin IS NULL FOR UPDATE",id);int source=n(old,"id_seccion");if(source==dest)throw new IllegalArgumentException("Selecciona otra sección.");
-        for(int sec:new TreeSet<>(Arrays.asList(source,dest)))section(c,sec);Map<String,Object> s=section(c,dest);
+        for(int sec:new TreeSet<>(Arrays.asList(source,dest))){section(c,sec);congelada(c,sec);}Map<String,Object> s=section(c,dest);
         if(n(m,"id_anio")!=n(s,"id_anio"))throw new IllegalArgumentException("El traslado conserva el año escolar.");
         Map<String,Object> sourceSection=section(c,source);if(n(sourceSection,"id_grado")!=n(s,"id_grado"))throw new IllegalArgumentException("Un traslado de sección conserva el grado.");
         Integer authorization=cupo(c,actor,n(m,"id_estudiante"),s,v);
@@ -120,7 +120,7 @@ public final class AcademicoService {
         dao.insert(c,"INSERT INTO historial_secciones(id_matricula,id_anio,id_seccion,motivo,id_actor,id_autorizacion_cupo) VALUES(?,?,?,?,?,?)",id,n(m,"id_anio"),dest,reason,actor,authorization);return id;
     }
     private int retirar(Connection c,Map<String,String> v)throws SQLException{
-        int id=id(v,"id_matricula");dao.one(c,"SELECT id FROM matriculas WHERE id=? AND estado='ACTIVA' FOR UPDATE",id);
+        int id=id(v,"id_matricula");dao.one(c,"SELECT id FROM matriculas WHERE id=? AND estado='ACTIVA' FOR UPDATE",id);for(Map<String,Object> h:dao.rows(c,"SELECT id_seccion FROM historial_secciones WHERE id_matricula=? AND fin IS NULL",id))congelada(c,n(h,"id_seccion"));
         dao.update(c,"UPDATE matriculas SET estado='RETIRADA',motivo_estado=? WHERE id=?",motivo(v),id);dao.update(c,"UPDATE historial_secciones SET fin=CURRENT_TIMESTAMP(6) WHERE id_matricula=? AND fin IS NULL",id);return id;
     }
     private int principal(Connection c,Map<String,String> v)throws SQLException{
@@ -134,6 +134,7 @@ public final class AcademicoService {
         String table=tutor?"tutorias":"asignaciones_docentes",column=tutor?"id_seccion":"id_oferta";
         List<Map<String,Object>> old=dao.rows(c,"SELECT id,id_docente FROM "+table+" WHERE "+column+"=? AND fin IS NULL FOR UPDATE",target);
         if(!old.isEmpty()){
+            if(!tutor && operaciones(c) && count(c,"SELECT COUNT(*) n FROM horarios_clase WHERE id_asignacion=? AND activo=1",n(old.get(0),"id"))>0)throw new IllegalArgumentException("Desactiva primero los horarios del responsable anterior; se conserva el historial.");
             if(n(old.get(0),"id_docente")==doc)throw new IllegalArgumentException("El docente ya es responsable activo.");
             if(!yes(v,"reemplazar"))throw new IllegalArgumentException("Ya hay responsable activo. Confirma el reemplazo justificado.");
             dao.update(c,"UPDATE "+table+" SET fin=CURRENT_TIMESTAMP(6) WHERE id=?",n(old.get(0),"id"));
@@ -142,6 +143,7 @@ public final class AcademicoService {
     }
     private int finalizar(Connection c,Map<String,String> v,boolean tutor)throws SQLException{
         int id=id(v,"id");motivo(v);String table=tutor?"tutorias":"asignaciones_docentes";
+        if(!tutor && operaciones(c) && count(c,"SELECT COUNT(*) n FROM horarios_clase WHERE id_asignacion=? AND activo=1",id)>0)throw new IllegalArgumentException("Desactiva primero los horarios vigentes.");
         if(dao.update(c,"UPDATE "+table+" SET fin=CURRENT_TIMESTAMP(6) WHERE id=? AND fin IS NULL",id)!=1)throw new IllegalArgumentException("Asignación no vigente.");return id;
     }
     private int editar(Connection c,Map<String,String> v)throws SQLException{
@@ -164,11 +166,15 @@ public final class AcademicoService {
     private void guardian(Connection c,int student,int guardian)throws SQLException{dao.one(c,"SELECT id_apoderado FROM estudiante_apoderado WHERE id_estudiante=? AND id_apoderado=? AND activo=1",student,guardian);}
     private int ocupados(Connection c,int sec)throws SQLException{return count(c,"SELECT COUNT(*) n FROM historial_secciones h JOIN matriculas m ON m.id=h.id_matricula WHERE h.id_seccion=? AND h.fin IS NULL AND m.estado='ACTIVA'",sec);}
     private Integer cupo(Connection c,int actor,int student,Map<String,Object> s,Map<String,String> v)throws SQLException{
-        int used=ocupados(c,n(s,"id"));if(used>=n(s,"capacidad_aula"))throw new IllegalArgumentException("No hay capacidad física en el aula: no se autoriza excederla.");
+        int used=ocupados(c,n(s,"id"));int physical=n(s,"capacidad_aula");if(operaciones(c)){Map<String,Object> r=dao.one(c,"SELECT MIN(a.capacidad) limite FROM horarios_clase h JOIN aulas a ON a.id=h.id_aula JOIN asignaciones_docentes ad ON ad.id=h.id_asignacion JOIN ofertas_academicas o ON o.id=ad.id_oferta WHERE o.id_seccion=? AND h.activo=1",n(s,"id"));if(r.get("limite")!=null)physical=Math.min(physical,n(r,"limite"));}if(used>=physical)throw new IllegalArgumentException("No hay capacidad física en el aula: no se autoriza excederla.");
         if(used<n(s,"capacidad"))return null;
         if(!yes(v,"autorizar_sobrecupo"))throw new IllegalArgumentException("Sin vacantes. Se necesita autorización expresa y motivo del Director.");
         return dao.insert(c,"INSERT INTO autorizaciones_cupo(id_estudiante,id_seccion,id_director,motivo) VALUES(?,?,?,?)",student,n(s,"id"),actor,motivo(v));
     }
+    private void congelada(Connection c,int section)throws SQLException{
+        if(operaciones(c)&&count(c,"SELECT COUNT(*) n FROM actas ac JOIN ofertas_academicas o ON o.id=ac.id_oferta JOIN trimestres t ON t.id=ac.id_trimestre WHERE o.id_seccion=? AND (ac.estado='SOLICITADO' OR ac.estado='CERRADO' AND t.fin>=CURRENT_DATE)",section)>0)throw new IllegalArgumentException("La sección tiene cierres pendientes o resultados cerrados del periodo vigente. Resuelve o retira la solicitud antes de cambiar su matrícula.");
+    }
+    private boolean operaciones(Connection c)throws SQLException{return count(c,"SELECT COUNT(*) n FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='configuracion_operativa'")>0;}
     private String cambios(String op,Map<String,String> v){
         StringBuilder json=new StringBuilder("{\"operacion\":\"").append(op).append("\"");
         for(String key:Arrays.asList("id","id_anio","id_grado","id_aula","id_estudiante","id_apoderado","id_seccion","id_matricula","id_curso","id_docente","id_oferta","principal_anterior","capacidad","activo","autorizar_sobrecupo","reemplazar")){

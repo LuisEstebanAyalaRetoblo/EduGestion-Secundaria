@@ -32,6 +32,8 @@ public final class Database {
         if(!"VERIFY_CA".equals(p.getProperty("sslMode"))) throw new SQLException("Se requiere TLS con CA validada.","08001");
         // GlassFish define su propio keystore de servidor; JDBC no necesita certificado cliente.
         p.setProperty("fallbackToSystemKeyStore","false");
+        // Fechas académicas peruanas; TIMESTAMP continúa almacenándose en UTC por MySQL.
+        p.setProperty("connectionTimeZone","-05:00");p.setProperty("forceConnectionTimeZoneToSession","true");
         try { Class.forName("com.mysql.cj.jdbc.Driver"); } catch(ClassNotFoundException e) { throw new SQLException("Controlador JDBC no disponible.","08001"); }
         return DriverManager.getConnection(url,p);
     }
