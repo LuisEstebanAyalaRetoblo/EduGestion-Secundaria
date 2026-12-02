@@ -1,0 +1,724 @@
+@startuml
+hide empty members
+skinparam classAttributeIconSize 0
+title EduGestión V1.0 — firmas reales del código compilado
+class "Conexion.Conectar" as Conexion_Conectar {
+  private java.sql.Connection conexion
+  public Conexion.Conectar()
+  public void conectar()
+  private static String variableRequerida(String, boolean)
+  private static void validarPuerto(String)
+  public java.sql.Connection getConexion()
+  public void desconectar()
+}
+class "DAO.AcademicoDAO" as DAO_AcademicoDAO {
+  public DAO.AcademicoDAO()
+  private List<Map<String, Object>> consultar(String, Object...)
+  private Map<String, Object> uno(String, Object...)
+  public List<Map<String, Object>> asignacionesDocente(int)
+  public List<Map<String, Object>> asignacionesTodas()
+  public boolean asignacionPermitida(int, int, boolean)
+  public List<Map<String, Object>> evaluaciones(int, boolean)
+  public Map<String, Object> evaluacion(int)
+  public boolean guardarEvaluacion(int, int, String, String, java.sql.Date, java.math.BigDecimal, boolean)
+  public boolean eliminarEvaluacion(int)
+  public List<Map<String, Object>> matriculasAsignacion(int)
+  public List<Map<String, Object>> calificacionesEvaluacion(int)
+  public boolean matriculaValida(int, int)
+  public boolean guardarCalificacion(int, int, java.math.BigDecimal, String)
+  public List<Map<String, Object>> asistencias(int, java.sql.Date)
+  public List<Map<String, Object>> registroAsistencia(int, java.sql.Date)
+  public boolean guardarAsistencia(int, int, java.sql.Date, String, String)
+  public boolean matriculaValidaAsignacion(int, int)
+  public Map<String, Object> perfilDocente(int)
+  public Map<String, Object> perfilEstudiante(int)
+  public List<Map<String, Object>> notasEstudiante(int)
+  public List<Map<String, Object>> asistenciasEstudiante(int)
+  public List<Map<String, Object>> horarioDocente(int)
+  public List<Map<String, Object>> horarioEstudiante(int)
+  public List<Map<String, Object>> horarioTodos()
+}
+DAO_AcademicoDAO --> Conexion_Conectar : atributo
+class "DAO.AnuncioDAO" as DAO_AnuncioDAO {
+  public DAO.AnuncioDAO()
+  private List<Map<String, Object>> consultar(String, Object...)
+  public List<Map<String, Object>> visibles(String)
+  public List<Map<String, Object>> administrar(int, boolean)
+  public Map<String, Object> obtener(int)
+  public boolean guardar(int, String, String, java.sql.Date, java.sql.Date, String, int, boolean)
+  public boolean eliminar(int)
+}
+DAO_AnuncioDAO --> Conexion_Conectar : atributo
+class "DAO.CrudDAO" as DAO_CrudDAO {
+  public DAO.CrudDAO()
+  public List<Map<String, Object>> listar(Modelo.Modulo)
+  public Map<String, Object> obtener(Modelo.Modulo, int)
+  public List<Modelo.Opcion> opciones(Modelo.Campo)
+  public boolean guardar(Modelo.Modulo, int, Map<String, String>)
+  private void asignar(java.sql.PreparedStatement, int, Modelo.Campo, String)
+  public boolean eliminar(Modelo.Modulo, int)
+}
+DAO_CrudDAO --> Conexion_Conectar : atributo
+class "DAO.DashboardDAO" as DAO_DashboardDAO {
+  public DAO.DashboardDAO()
+  private int contar(String)
+  public Modelo.Dashboard obtener()
+}
+DAO_DashboardDAO --> Conexion_Conectar : atributo
+class "DAO.PerfilDAO" as DAO_PerfilDAO {
+  public DAO.PerfilDAO()
+  private int obtener(String, int)
+  public int obtenerDocente(int)
+  public int obtenerEstudiante(int)
+}
+DAO_PerfilDAO --> Conexion_Conectar : atributo
+class "DAO.ReporteDAO" as DAO_ReporteDAO {
+  public DAO.ReporteDAO()
+  private List<Map<String, Object>> consultar(String)
+  public List<Map<String, Object>> matriculasPorSeccion()
+  public List<Map<String, Object>> promedioPorCurso()
+  public List<Map<String, Object>> resumenAsistencia()
+  public List<Map<String, Object>> cargaDocente()
+}
+DAO_ReporteDAO --> Conexion_Conectar : atributo
+class "DAO.UsuarioSistemaDAO" as DAO_UsuarioSistemaDAO {
+  public DAO.UsuarioSistemaDAO()
+  public Modelo.UsuarioSistema autenticar(String, String)
+  public boolean cambiarClave(int, String, String)
+}
+DAO_UsuarioSistemaDAO --> Conexion_Conectar : atributo
+class "Demo.DatosDemo" as Demo_DatosDemo {
+  private static final String[] CURSOS
+  private static final String[] DOCENTES
+  private final List<Map<String, Object>> estudiantes
+  private final List<Map<String, Object>> docentes
+  private final List<Map<String, Object>> secciones
+  private final List<Map<String, Object>> cursos
+  private final List<Map<String, Object>> horarios
+  public Demo.DatosDemo()
+  private static Map<String, Object> fila(Object...)
+  public List<Map<String, Object>> getEstudiantes()
+  public List<Map<String, Object>> getDocentes()
+  public List<Map<String, Object>> getSecciones()
+  public List<Map<String, Object>> getCursos()
+  public List<Map<String, Object>> getHorarios()
+  public List<Map<String, Object>> calificaciones(int)
+}
+class "Demo.DemoServlet" as Demo_DemoServlet {
+  private static final long serialVersionUID
+  private final Demo.DatosDemo datos
+  private static final List<String> PAGINAS
+  private static final List<String> TITULOS
+  public Demo.DemoServlet()
+  protected void doGet(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  protected void doPost(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  private int numero(String, int, int, int)
+}
+Demo_DemoServlet --> Demo_DatosDemo : atributo
+class "Filtro.AccesoFilter" as Filtro_AccesoFilter {
+  public Filtro.AccesoFilter()
+  public void init(javax.servlet.FilterConfig)
+  public void doFilter(javax.servlet.ServletRequest, javax.servlet.ServletResponse, javax.servlet.FilterChain)
+  public void destroy()
+}
+class "Filtro.CabecerasSeguridadFilter" as Filtro_CabecerasSeguridadFilter {
+  public Filtro.CabecerasSeguridadFilter()
+  public void init(javax.servlet.FilterConfig)
+  public void doFilter(javax.servlet.ServletRequest, javax.servlet.ServletResponse, javax.servlet.FilterChain)
+  public void destroy()
+}
+class "Filtro.CodificacionFilter" as Filtro_CodificacionFilter {
+  public Filtro.CodificacionFilter()
+  public void init(javax.servlet.FilterConfig)
+  public void doFilter(javax.servlet.ServletRequest, javax.servlet.ServletResponse, javax.servlet.FilterChain)
+  public void destroy()
+}
+class "Filtro.ProduccionPendienteFilter" as Filtro_ProduccionPendienteFilter {
+  public Filtro.ProduccionPendienteFilter()
+  public void init(javax.servlet.FilterConfig)
+  public void doFilter(javax.servlet.ServletRequest, javax.servlet.ServletResponse, javax.servlet.FilterChain)
+  public void destroy()
+}
+class "Institucional.AcademicoDao" as Institucional_AcademicoDao {
+  public Institucional.AcademicoDao()
+  public List<Map<String, Object>> rows(java.sql.Connection, String, Object...)
+  public Map<String, Object> one(java.sql.Connection, String, Object...)
+  public int update(java.sql.Connection, String, Object...)
+  public int insert(java.sql.Connection, String, Object...)
+  private java.sql.PreparedStatement prepare(java.sql.Connection, String, Object[])
+  private void bind(java.sql.PreparedStatement, Object[])
+  public Map<String, Object> catalogos(java.sql.Connection)
+}
+class "Institucional.AcademicoService" as Institucional_AcademicoService {
+  private final Institucional.AcademicoDao dao
+  private final Institucional.AuditDao audit
+  public Institucional.AcademicoService()
+  public Institucional.AcademicoService(Institucional.AuditDao)
+  private void director(java.sql.Connection, int)
+  public Map<String, Object> consultar(int)
+  public Map<String, Object> ficha(int, String, int)
+  public int ejecutar(int, String, Map<String, String>)
+  private int anio(java.sql.Connection, Map<String, String>)
+  private int aula(java.sql.Connection, Map<String, String>)
+  private int seccion(java.sql.Connection, Map<String, String>)
+  private int curso(java.sql.Connection, Map<String, String>)
+  private int oferta(java.sql.Connection, Map<String, String>)
+  private int apoderado(java.sql.Connection, Map<String, String>)
+  private int vincular(java.sql.Connection, Map<String, String>)
+  private int matricular(java.sql.Connection, int, Map<String, String>)
+  private int trasladar(java.sql.Connection, int, Map<String, String>)
+  private int reingresar(java.sql.Connection, int, Map<String, String>)
+  private int retirar(java.sql.Connection, Map<String, String>)
+  private int principal(java.sql.Connection, Map<String, String>)
+  private int asignar(java.sql.Connection, Map<String, String>, boolean)
+  private int finalizar(java.sql.Connection, Map<String, String>, boolean)
+  private int editar(java.sql.Connection, Map<String, String>)
+  private int estado(java.sql.Connection, Map<String, String>)
+  private void student(java.sql.Connection, int)
+  private Map<String, Object> section(java.sql.Connection, int)
+  private void guardian(java.sql.Connection, int, int)
+  private int ocupados(java.sql.Connection, int)
+  private Integer cupo(java.sql.Connection, int, int, Map<String, Object>, Map<String, String>)
+  private void congelada(java.sql.Connection, int)
+  private boolean operaciones(java.sql.Connection)
+  private String cambios(String, Map<String, String>)
+  private int count(java.sql.Connection, String, Object...)
+  private int n(Map<String, Object>, String)
+  private int id(Map<String, String>, String)
+  private int optional(Map<String, String>, String)
+  private int num(Map<String, String>, String, int, int)
+  private String text(Map<String, String>, String, int)
+  private boolean yes(Map<String, String>, String)
+  private java.time.LocalDate date(Map<String, String>, String)
+  private String motivo(Map<String, String>)
+  private java.math.BigDecimal hours(Map<String, String>)
+}
+Institucional_AcademicoService --> Institucional_AcademicoDao : atributo
+Institucional_AcademicoService --> Institucional_AuditDao : atributo
+class "Institucional.AcademicoServlet" as Institucional_AcademicoServlet {
+  private final Institucional.AcademicoService service
+  public Institucional.AcademicoServlet()
+  protected void doGet(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  protected void doPost(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  private void fail(javax.servlet.http.HttpServletResponse, java.sql.SQLException)
+}
+Institucional_AcademicoServlet --> Institucional_AcademicoService : atributo
+class "Institucional.AuditDao" as Institucional_AuditDao {
+  public Institucional.AuditDao()
+  public void registrar(java.sql.Connection, Integer, String, String, String, String, String)
+}
+class "Institucional.CoreService" as Institucional_CoreService {
+  private final Institucional.IdentityDao dao
+  private final Institucional.AuditDao audit
+  private static final String DUMMY
+  public Institucional.CoreService()
+  public Institucional.CoreService(Institucional.AuditDao)
+  public Institucional.Cuenta autenticar(String, char[])
+  public Institucional.Cuenta vigente(int)
+  public Institucional.CoreService$Credenciales registrar(int, String, Institucional.PersonaInput)
+  public Institucional.CoreService$Credenciales restablecer(int, int, String)
+  public Institucional.Cuenta cambiarClave(int, char[], String)
+  public List<Map<String, Object>> listar(int, String)
+  public Map<String, Object> perfil(int)
+  public void salir(int)
+  private void director(java.sql.Connection, int)
+  private String digest(String)
+}
+Institucional_CoreService --> Institucional_IdentityDao : atributo
+Institucional_CoreService --> Institucional_AuditDao : atributo
+class "Institucional.Cuenta" as Institucional_Cuenta {
+  private static final long serialVersionUID
+  private final int id
+  private final int version
+  private final String usuario
+  private final String rol
+  private final boolean cambio
+  public Institucional.Cuenta(int, String, String, boolean, int)
+  public int getId()
+  public int getVersion()
+  public String getUsuario()
+  public String getRol()
+  public boolean isCambio()
+}
+class "Institucional.Database" as Institucional_Database {
+  private static volatile boolean testContext
+  private Institucional.Database()
+  static void contexto(String)
+  public static java.nio.file.Path configPath()
+  public static java.sql.Connection open()
+}
+class "Institucional.EstabilizacionService" as Institucional_EstabilizacionService {
+  private final Institucional.AcademicoDao d
+  public Institucional.EstabilizacionService()
+  static int n(Map<String, Object>, String)
+  static int id(Map<String, String>, String)
+  static String motivo(Map<String, String>)
+  static boolean cerrado(java.sql.Connection, int)
+  static void abierto(java.sql.Connection, int)
+  static String anualVigente(String)
+  static void validarEscritura(java.sql.Connection, String, Map<String, String>)
+  private void event(java.sql.Connection, Institucional.Cuenta, int, Integer, Integer, Integer, String, String)
+  private void director(Institucional.Cuenta)
+  public int ejecutar(int, String, Map<String, String>)
+  private void validarCierre(java.sql.Connection, int, Map<String, Object>)
+  public Map<String, Object> consultar(int)
+}
+Institucional_EstabilizacionService --> Institucional_AcademicoDao : atributo
+class "Institucional.ExportadorReportes" as Institucional_ExportadorReportes {
+  private Institucional.ExportadorReportes()
+  public static String celdaCsv(Object)
+  private static void csvLine(StringBuilder, Object...)
+  public static byte[] csv(Institucional.Reporte)
+  private static com.lowagie.text.pdf.BaseFont base()
+  private static String text(Object, com.lowagie.text.pdf.BaseFont)
+  public static byte[] pdf(Institucional.Reporte)
+  private static void lambda$text$0(com.lowagie.text.pdf.BaseFont, StringBuilder, int)
+}
+class "Institucional.IdentityDao" as Institucional_IdentityDao {
+  public Institucional.IdentityDao()
+  public Institucional.Cuenta cuenta(java.sql.Connection, int, boolean)
+  String hash(java.sql.Connection, int)
+  int buscarUsuario(java.sql.Connection, String)
+  int persona(java.sql.Connection, Institucional.PersonaInput)
+  public int usuario(java.sql.Connection, Integer, String, String, String, boolean)
+  void perfil(java.sql.Connection, int, int, String, String)
+  void cambiarHash(java.sql.Connection, int, String, boolean)
+  public List<Map<String, Object>> listar(java.sql.Connection, String)
+  public Map<String, Object> propio(java.sql.Connection, int)
+  private int key(java.sql.PreparedStatement)
+  private String nullable(String)
+}
+class "Institucional.InstitutionFilter" as Institucional_InstitutionFilter {
+  private final Institucional.CoreService service
+  public Institucional.InstitutionFilter()
+  public void init(javax.servlet.FilterConfig)
+  public void doFilter(javax.servlet.ServletRequest, javax.servlet.ServletResponse, javax.servlet.FilterChain)
+  public static void cookie(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse, String, boolean)
+  public void destroy()
+}
+Institucional_InstitutionFilter --> Institucional_CoreService : atributo
+class "Institucional.InstitutionServlet" as Institucional_InstitutionServlet {
+  private static final long serialVersionUID
+  private final Institucional.CoreService service
+  public Institucional.InstitutionServlet()
+  protected void doGet(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  protected void doPost(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  private void authenticated(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse, Institucional.Cuenta)
+  private void view(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse, String)
+  private void diagnostico(java.sql.SQLException)
+  private void unavailable(javax.servlet.http.HttpServletResponse)
+}
+Institucional_InstitutionServlet --> Institucional_CoreService : atributo
+class "Institucional.OperacionesService" as Institucional_OperacionesService {
+  final Institucional.AcademicoDao d
+  final Institucional.AuditDao audit
+  public Institucional.OperacionesService()
+  public Institucional.OperacionesService(Institucional.AuditDao)
+  private Institucional.Cuenta cuenta(java.sql.Connection, int)
+  private void rol(Institucional.Cuenta, String)
+  private int n(Map<String, Object>, String)
+  private java.math.BigDecimal b(Object)
+  private int id(Map<String, String>, String)
+  private int opt(Map<String, String>, String)
+  private String text(Map<String, String>, String, int)
+  private String reason(Map<String, String>)
+  private java.math.BigDecimal nota(String)
+  private java.time.LocalDate date(Map<String, String>, String)
+  private boolean yes(Map<String, String>, String)
+  private int count(java.sql.Connection, String, Object...)
+  private boolean docente(java.sql.Connection, int, int, boolean)
+  private Map<String, Object> acta(java.sql.Connection, Institucional.Cuenta, int, boolean)
+  private void abierta(Map<String, Object>)
+  private List<Map<String, Object>> roster(java.sql.Connection, Map<String, Object>)
+  private Map<String, java.math.BigDecimal> pesos(java.sql.Connection, Map<String, Object>)
+  private List<Map<String, Object>> notas(java.sql.Connection, int, int, boolean)
+  private List<Institucional.Promedios$Item> items(List<Map<String, Object>>)
+  public int ejecutar(int, String, Map<String, String>)
+  private int horario(java.sql.Connection, Map<String, String>)
+  private int rubrica(java.sql.Connection, Institucional.Cuenta, Map<String, String>)
+  private int politica(java.sql.Connection, Institucional.Cuenta, Map<String, String>)
+  private int abrir(java.sql.Connection, Institucional.Cuenta, Map<String, String>)
+  private int evaluacion(java.sql.Connection, Institucional.Cuenta, Map<String, String>)
+  private void notaHist(java.sql.Connection, int, java.math.BigDecimal, java.math.BigDecimal, boolean, boolean, int, String)
+  private int guardarNotas(java.sql.Connection, Institucional.Cuenta, Map<String, String>)
+  private void completa(java.sql.Connection, Map<String, Object>)
+  private int solicitarCierre(java.sql.Connection, Institucional.Cuenta, Map<String, String>)
+  private int retirar(java.sql.Connection, Institucional.Cuenta, Map<String, String>)
+  private int correccion(java.sql.Connection, Institucional.Cuenta, Map<String, String>)
+  private int resolver(java.sql.Connection, Institucional.Cuenta, Map<String, String>)
+  void recalcularAnulacion(java.sql.Connection, Institucional.Cuenta, int, String)
+  private void oficializar(java.sql.Connection, Institucional.Cuenta, Map<String, Object>, String)
+  private void anual(java.sql.Connection, Institucional.Cuenta, int, int, String)
+  private void anualHist(java.sql.Connection, Institucional.Cuenta, Map<String, Object>, String)
+  private Map<String, Object> session(java.sql.Connection, Institucional.Cuenta, int, boolean)
+  private List<Map<String, Object>> rosterSession(java.sql.Connection, Map<String, Object>)
+  private int abrirSesion(java.sql.Connection, Institucional.Cuenta, Map<String, String>)
+  private int asistencia(java.sql.Connection, Institucional.Cuenta, Map<String, String>)
+  private Map<String, Object> recovery(java.sql.Connection, Institucional.Cuenta, int, boolean)
+  private void recuperacionHist(java.sql.Connection, Institucional.Cuenta, Map<String, Object>, String)
+  private int autorizar(java.sql.Connection, Institucional.Cuenta, Map<String, String>)
+  private int recuperar(java.sql.Connection, Institucional.Cuenta, Map<String, String>)
+  private int resolverRecuperacion(java.sql.Connection, Institucional.Cuenta, Map<String, String>)
+  public List<Map<String, Object>> resumenActa(java.sql.Connection, int, int)
+  public Map<String, Object> consultar(int, int, int, Map<String, String>)
+}
+Institucional_OperacionesService --> Institucional_AcademicoDao : atributo
+Institucional_OperacionesService --> Institucional_AuditDao : atributo
+class "Institucional.OperacionesServlet" as Institucional_OperacionesServlet {
+  private final Institucional.OperacionesService service
+  public Institucional.OperacionesServlet()
+  private int selected(javax.servlet.http.HttpServletRequest, String)
+  protected void doGet(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  private void view(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse, Map<String, String>)
+  protected void doPost(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  private void fail(javax.servlet.http.HttpServletResponse, java.sql.SQLException)
+}
+Institucional_OperacionesServlet --> Institucional_OperacionesService : atributo
+class "Institucional.PanelService" as Institucional_PanelService {
+  final Institucional.AcademicoDao d
+  final Institucional.PortalService portal
+  final Institucional.ReporteService reports
+  final Institucional.OperacionesService ops
+  public Institucional.PanelService()
+  static int n(Map<String, Object>, String)
+  static boolean active(Object)
+  private int count(java.sql.Connection, String, Object...)
+  private Institucional.PortalFiltros filtros(Map<String, String>, Map<String, Object>)
+  public Map<String, Object> consultar(int, Map<String, String>)
+  private static String lambda$consultar$2(Map)
+  private static int lambda$consultar$1(Map, Map)
+  private static String lambda$consultar$0(Map)
+}
+Institucional_PanelService --> Institucional_AcademicoDao : atributo
+Institucional_PanelService --> Institucional_PortalService : atributo
+Institucional_PanelService --> Institucional_ReporteService : atributo
+Institucional_PanelService --> Institucional_OperacionesService : atributo
+class "Institucional.Passwords" as Institucional_Passwords {
+  public static final int ITERATIONS
+  private static final java.security.SecureRandom RANDOM
+  private Institucional.Passwords()
+  public static String temporal()
+  public static String hash(char[])
+  public static boolean verify(char[], String)
+  private static byte[] derive(char[], byte[], int)
+  public static void validate(String)
+}
+class "Institucional.PersonaInput" as Institucional_PersonaInput {
+  final String nombres
+  final String apellidos
+  final String tipo
+  final String numero
+  final String pais
+  final String correo
+  final String telefono
+  final String direccion
+  final String especialidad
+  final java.time.LocalDate nacimiento
+  public Institucional.PersonaInput(Map<String, String>, boolean)
+  public Institucional.PersonaInput(Map<String, String>, boolean, boolean)
+  private String text(Map<String, String>, String, int, boolean)
+  private static boolean lambda$text$0(int)
+}
+class "Institucional.PortalFiltros" as Institucional_PortalFiltros {
+  private final Map<String, Integer> ids
+  public final java.time.LocalDate desde
+  public final java.time.LocalDate hasta
+  public Institucional.PortalFiltros(Map<String, String>)
+  private java.time.LocalDate parse(String)
+  public int id(String)
+  public boolean acepta(Map<String, Object>)
+  public Institucional.PortalFiltros pertinentes(String)
+  public Map<String, String> descripcion()
+}
+class "Institucional.PortalService" as Institucional_PortalService {
+  private final Institucional.AcademicoDao d
+  private final Institucional.AuditDao audit
+  public Institucional.PortalService()
+  public Institucional.PortalService(Institucional.AuditDao)
+  Institucional.Cuenta cuenta(java.sql.Connection, int)
+  void director(Institucional.Cuenta)
+  int id(Map<String, String>, String, boolean)
+  private String txt(Map<String, String>, String, int, boolean)
+  public Map<String, Object> configuracion()
+  public Map<String, Object> configuracion(java.sql.Connection)
+  private String scope(Institucional.Cuenta)
+  private Object[] scopeArgs(Institucional.Cuenta)
+  public List<Map<String, Object>> comunicados(java.sql.Connection, Institucional.Cuenta)
+  public List<Map<String, Object>> comunicados(int)
+  public Map<String, Object> detalle(int, int)
+  private String json(String)
+  public int ejecutar(int, String, Map<String, String>)
+  private static boolean lambda$txt$0(int)
+}
+Institucional_PortalService --> Institucional_AcademicoDao : atributo
+Institucional_PortalService --> Institucional_AuditDao : atributo
+class "Institucional.PortalServlet" as Institucional_PortalServlet {
+  private final Institucional.PortalService portal
+  private final Institucional.ReporteService reports
+  public Institucional.PortalServlet()
+  private Map<String, String> filtros(javax.servlet.http.HttpServletRequest, String)
+  protected void doGet(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  private void view(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse, String)
+  protected void doPost(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  private void fail(javax.servlet.http.HttpServletResponse, java.sql.SQLException)
+}
+Institucional_PortalServlet --> Institucional_PortalService : atributo
+Institucional_PortalServlet --> Institucional_ReporteService : atributo
+class "Institucional.PrivilegiosSetup" as Institucional_PrivilegiosSetup {
+  private final Map<String, Set<String>> privileges
+  private final Set<String> grantScopes
+  boolean requiresReview
+  Institucional.PrivilegiosSetup()
+  void add(String)
+  boolean has(String, String)
+  private boolean contains(String, String)
+  boolean canGrant(String, String)
+}
+class "Institucional.Promedios" as Institucional_Promedios {
+  public static final java.math.BigDecimal MINIMA
+  private Institucional.Promedios()
+  public static java.math.BigDecimal visible(java.math.BigDecimal)
+  public static int oficial(java.math.BigDecimal)
+  public static java.math.BigDecimal calcular(Map<String, java.math.BigDecimal>, List<Institucional.Promedios$Item>)
+  public static java.math.BigDecimal porcentajeAsistencia(int, int, int)
+  public static java.math.BigDecimal anual(List<Integer>)
+  public static java.math.BigDecimal anual(List<Integer>, List<java.math.BigDecimal>)
+  public static int recuperar(String, int, java.math.BigDecimal)
+  public static Map<String, Object> simulacion(Map<String, java.math.BigDecimal>, List<Institucional.Promedios$Item>, List<Institucional.Promedios$Item>)
+  private static boolean lambda$simulacion$0(Institucional.Promedios$Item, Institucional.Promedios$Item)
+}
+class "Institucional.Reporte" as Institucional_Reporte {
+  private final String codigo
+  private final String titulo
+  private final List<String> columnas
+  private final List<List<Object>> filas
+  private final Map<String, String> filtros
+  private final Map<String, Object> institucion
+  private final String generado
+  private boolean provisional
+  public Institucional.Reporte(String, String, List<String>, Map<String, String>, Map<String, Object>)
+  public void fila(Object...)
+  public void provisional(boolean)
+  public String getCodigo()
+  public String getTitulo()
+  public List<String> getColumnas()
+  public List<List<Object>> getFilas()
+  public Map<String, String> getFiltros()
+  public Map<String, Object> getInstitucion()
+  public String getGenerado()
+  public int getTotal()
+  public boolean isProvisional()
+}
+class "Institucional.ReporteService" as Institucional_ReporteService {
+  final Institucional.AcademicoDao d
+  final Institucional.PortalService portal
+  final Institucional.OperacionesService ops
+  public static final Map<String, String> TITULOS
+  public static final Map<String, String> FILTROS
+  public Institucional.ReporteService()
+  private static void def(String, String, String)
+  static int n(Map<String, Object>, String)
+  static String nombre(Map<String, Object>)
+  public Map<String, Object> opciones(int)
+  void validar(java.sql.Connection, Institucional.PortalFiltros)
+  List<Map<String, Object>> resumen(java.sql.Connection, Institucional.Cuenta, Institucional.PortalFiltros)
+  List<Map<String, Object>> matriculas(java.sql.Connection)
+  List<Map<String, Object>> asistencia(java.sql.Connection, Institucional.Cuenta, Institucional.PortalFiltros)
+  List<Map<String, Object>> sesionesPendientes(java.sql.Connection, Institucional.Cuenta, Institucional.PortalFiltros)
+  private Map<String, String> descripcion(java.sql.Connection, Institucional.PortalFiltros)
+  public Institucional.Reporte generar(int, String, Institucional.PortalFiltros)
+  public Institucional.Reporte boleta(int, Institucional.PortalFiltros)
+}
+Institucional_ReporteService --> Institucional_AcademicoDao : atributo
+Institucional_ReporteService --> Institucional_PortalService : atributo
+Institucional_ReporteService --> Institucional_OperacionesService : atributo
+class "Institucional.SetupLocal" as Institucional_SetupLocal {
+  private Institucional.SetupLocal()
+  public static void main(String[])
+  private static String safeMetadataMessage(java.sql.SQLException)
+  private static void privateFile(java.nio.file.Path, byte[])
+  private static void permissions(java.nio.file.Path, String)
+}
+class "Modelo.Campo" as Modelo_Campo {
+  private final String nombre
+  private final String etiqueta
+  private final String tipo
+  private final boolean requerido
+  private final boolean nullable
+  private final String opcionesSql
+  private final String opcionesFijas
+  public Modelo.Campo(String, String, String, boolean, boolean, String, String)
+  public String getNombre()
+  public String getEtiqueta()
+  public String getTipo()
+  public boolean isRequerido()
+  public boolean isNullable()
+  public String getOpcionesSql()
+  public String getOpcionesFijas()
+}
+class "Modelo.Columna" as Modelo_Columna {
+  private final String clave
+  private final String etiqueta
+  public Modelo.Columna(String, String)
+  public String getClave()
+  public String getEtiqueta()
+}
+class "Modelo.Dashboard" as Modelo_Dashboard {
+  private int usuarios
+  private int docentes
+  private int estudiantes
+  private int cursos
+  private int secciones
+  private int matriculas
+  private int asignaciones
+  private int anuncios
+  public Modelo.Dashboard()
+  public int getUsuarios()
+  public void setUsuarios(int)
+  public int getDocentes()
+  public void setDocentes(int)
+  public int getEstudiantes()
+  public void setEstudiantes(int)
+  public int getCursos()
+  public void setCursos(int)
+  public int getSecciones()
+  public void setSecciones(int)
+  public int getMatriculas()
+  public void setMatriculas(int)
+  public int getAsignaciones()
+  public void setAsignaciones(int)
+  public int getAnuncios()
+  public void setAnuncios(int)
+}
+class "Modelo.Modulo" as Modelo_Modulo {
+  private final String clave
+  private final String titulo
+  private final String tabla
+  private final String pk
+  private final String sqlListado
+  private final List<Modelo.Campo> campos
+  private final List<Modelo.Columna> columnas
+  public Modelo.Modulo(String, String, String, String, String, List<Modelo.Campo>, List<Modelo.Columna>)
+  public String getClave()
+  public String getTitulo()
+  public String getTabla()
+  public String getPk()
+  public String getSqlListado()
+  public List<Modelo.Campo> getCampos()
+  public List<Modelo.Columna> getColumnas()
+}
+Modelo_Modulo --> Modelo_Campo : atributo
+Modelo_Modulo --> Modelo_Columna : atributo
+class "Modelo.Opcion" as Modelo_Opcion {
+  private final String id
+  private final String texto
+  public Modelo.Opcion(String, String)
+  public String getId()
+  public String getTexto()
+}
+class "Modelo.UsuarioSistema" as Modelo_UsuarioSistema {
+  private int idUsuario
+  private String usuario
+  private String rol
+  public Modelo.UsuarioSistema()
+  public int getIdUsuario()
+  public void setIdUsuario(int)
+  public String getUsuario()
+  public void setUsuario(String)
+  public String getRol()
+  public void setRol(String)
+}
+class "Servlet.AnuncioServlet" as Servlet_AnuncioServlet {
+  private static final long serialVersionUID
+  public Servlet.AnuncioServlet()
+  protected void doGet(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  protected void doPost(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  private int entero(String)
+  private int numero(Object)
+}
+class "Servlet.AsistenciaServlet" as Servlet_AsistenciaServlet {
+  private static final long serialVersionUID
+  public Servlet.AsistenciaServlet()
+  protected void doGet(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  protected void doPost(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  private int entero(String)
+  private java.sql.Date fecha(String)
+}
+class "Servlet.CalificacionServlet" as Servlet_CalificacionServlet {
+  private static final long serialVersionUID
+  public Servlet.CalificacionServlet()
+  protected void doGet(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  protected void doPost(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  private int entero(String)
+  private int numero(Object)
+}
+class "Servlet.CambiarClaveServlet" as Servlet_CambiarClaveServlet {
+  private static final long serialVersionUID
+  public Servlet.CambiarClaveServlet()
+  protected void doGet(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  protected void doPost(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+}
+class "Servlet.CrudServlet" as Servlet_CrudServlet {
+  private static final long serialVersionUID
+  public Servlet.CrudServlet()
+  protected void doGet(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  protected void doPost(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  private int entero(String)
+}
+class "Servlet.DashboardServlet" as Servlet_DashboardServlet {
+  private static final long serialVersionUID
+  public Servlet.DashboardServlet()
+  protected void doGet(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+}
+class "Servlet.EstudianteAsistenciasServlet" as Servlet_EstudianteAsistenciasServlet {
+  private static final long serialVersionUID
+  public Servlet.EstudianteAsistenciasServlet()
+  protected void doGet(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+}
+class "Servlet.EstudianteNotasServlet" as Servlet_EstudianteNotasServlet {
+  private static final long serialVersionUID
+  public Servlet.EstudianteNotasServlet()
+  protected void doGet(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+}
+class "Servlet.EvaluacionServlet" as Servlet_EvaluacionServlet {
+  private static final long serialVersionUID
+  public Servlet.EvaluacionServlet()
+  protected void doGet(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  protected void doPost(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+  private int entero(String)
+  private int numero(Object)
+}
+class "Servlet.HorarioServlet" as Servlet_HorarioServlet {
+  private static final long serialVersionUID
+  public Servlet.HorarioServlet()
+  protected void doGet(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+}
+class "Servlet.LoginServlet" as Servlet_LoginServlet {
+  private static final long serialVersionUID
+  public Servlet.LoginServlet()
+  protected void doPost(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+}
+class "Servlet.LogoutServlet" as Servlet_LogoutServlet {
+  private static final long serialVersionUID
+  public Servlet.LogoutServlet()
+  protected void doGet(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+}
+class "Servlet.ReporteServlet" as Servlet_ReporteServlet {
+  private static final long serialVersionUID
+  public Servlet.ReporteServlet()
+  protected void doGet(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+}
+class "Util.Catalogo" as Util_Catalogo {
+  private static final Map<String, Modelo.Modulo> MODULOS
+  public Util.Catalogo()
+  private static Modelo.Campo c(String, String, String, boolean, boolean, String, String)
+  private static Modelo.Columna col(String, String)
+  public static Modelo.Modulo obtener(String)
+  public static Map<String, Modelo.Modulo> todos()
+}
+Util_Catalogo --> Modelo_Modulo : atributo
+class "Util.Seguridad" as Util_Seguridad {
+  public Util.Seguridad()
+  public static String sha256(String)
+}
+@enduml

@@ -1,6 +1,20 @@
-# EduGestión Secundaria
+# EduGestión Secundaria — V1.0
 
 Aplicación de Integrador I con **Java 8, Java EE 7 (`javax.*`), JSP, Servlets, servicios, DAO, JDBC, MySQL 8.4 y GlassFish 4.1.1**. Contexto `/WebEducativa`; compilación con Apache Ant.
+
+## Entrega V1.0 — Fase 04
+
+**48 tablas** (V001–V005). Cierre global del año por Director, boletas definitivas tras cierre, anulación controlada de evaluaciones, reapertura extraordinaria auditada y reingreso conservando matrícula e historial. Mantiene la separación institucional / TEST / DEMO y el diseño existente.
+
+- [Instalación macOS y Windows](docs/INSTALACION.md) — Windows no probado.
+- [Manual de usuario por rol](docs/MANUAL-USUARIO.md).
+- [Arquitectura y base de datos](docs/ARQUITECTURA-BD.md) · [diagramas](docs/diagramas/MAPA-MODULOS.md).
+- [Escenario TEST y cuentas](docs/ESCENARIO-PRUEBAS.md) · [guía de sustentación](docs/GUIA-SUSTENTACION.md).
+- [Trazabilidad RF/RNF](docs/TRAZABILIDAD.md) · [complemento al informe original](docs/COMPLEMENTO-INFORME.md).
+- [Dependencias](docs/DEPENDENCIAS.md) · [respaldo/restauración](docs/RESPALDO-RESTAURACION.md).
+- [Entrega y pruebas Fase 04](docs/FASE04.md) · [revisión previa a GitHub](docs/REVISION-GITHUB.md).
+
+No hay credenciales predeterminadas ni datos institucionales para descargar. No ejecutar migraciones/cargas sobre una instalación existente sin revisar versión y respaldo. No se ha hecho push; la publicación pública del historial conserva un hallazgo de ruta personal pendiente de resolución.
 
 ## Núcleo administrativo — Fase 01 (conservado)
 
@@ -117,7 +131,7 @@ OpenPDF 1.3.43 externo para Java 8: `~/tools/edugestion/pdf/openpdf/1.3.43/openp
 - [Registro histórico de pruebas](docs/PRUEBAS_IDENTIDAD.md).
 - [Alcance exclusivo de la demo](docs/DEMO.md).
 
-[Fase 03: modelo, permisos, paneles, comunicados, reportes, respaldo, QA y acceso TEST](docs/FASE03.md). Pendientes: cierre global de año para boleta definitiva, anulación de evaluaciones, reapertura extraordinaria y publicación institucional segura. Estas funciones no se presentan como implementadas. Registrar un docente no crea horarios ficticios.
+[Fase 03: modelo, permisos, paneles, comunicados, reportes, respaldo, QA y acceso TEST](docs/FASE03.md). Fase 04 incorpora cierre global, anulación y reapertura extraordinaria. La publicación institucional segura por Internet permanece fuera de esta entrega; revisar los límites vigentes en docs/FASE04.md. Registrar un docente no crea horarios ficticios.
 
 El informe académico original se conserva intacto. V002/V003 desarrollan su alcance académico y preserva las mejoras posteriores: separación persona/cuenta, PBKDF2, historial y auditoría. No sustituye los diagramas originales.
 

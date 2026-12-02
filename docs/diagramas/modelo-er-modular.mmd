@@ -1,0 +1,145 @@
+flowchart LR
+  subgraph identidad
+    auditoria_eventos["auditoria_eventos"]
+    auth_intentos["auth_intentos"]
+    docentes["docentes"]
+    estudiantes["estudiantes"]
+    personas["personas"]
+    roles["roles"]
+    schema_migrations["schema_migrations"]
+    usuarios["usuarios"]
+  end
+  subgraph administracion_academica
+    anios_escolares["anios_escolares"]
+    apoderados["apoderados"]
+    asignaciones_docentes["asignaciones_docentes"]
+    aulas["aulas"]
+    autorizaciones_cupo["autorizaciones_cupo"]
+    cursos["cursos"]
+    estudiante_apoderado["estudiante_apoderado"]
+    grados["grados"]
+    historial_secciones["historial_secciones"]
+    matriculas["matriculas"]
+    ofertas_academicas["ofertas_academicas"]
+    secciones["secciones"]
+    trimestres["trimestres"]
+    tutorias["tutorias"]
+  end
+  subgraph operaciones_academicas
+    actas["actas"]
+    anuales_historial["anuales_historial"]
+    anulaciones_evaluaciones["anulaciones_evaluaciones"]
+    asistencias_clase["asistencias_clase"]
+    asistencias_historial["asistencias_historial"]
+    cierres_anuales["cierres_anuales"]
+    configuracion_operativa["configuracion_operativa"]
+    evaluaciones_academicas["evaluaciones_academicas"]
+    eventos_academicos["eventos_academicos"]
+    horarios_clase["horarios_clase"]
+    notas_academicas["notas_academicas"]
+    notas_historial["notas_historial"]
+    politicas_recuperacion["politicas_recuperacion"]
+    recuperaciones_anuales["recuperaciones_anuales"]
+    recuperaciones_historial["recuperaciones_historial"]
+    resultados_anuales["resultados_anuales"]
+    resultados_historial["resultados_historial"]
+    resultados_trimestrales["resultados_trimestrales"]
+    revisiones_actas["revisiones_actas"]
+    rubricas["rubricas"]
+    sesiones_asistencia["sesiones_asistencia"]
+    solicitudes_academicas["solicitudes_academicas"]
+  end
+  subgraph integracion_institucional
+    comunicados["comunicados"]
+    comunicados_lecturas["comunicados_lecturas"]
+    comunicados_versiones["comunicados_versiones"]
+    institucion["institucion"]
+  end
+  actas -->|"id_oferta"| ofertas_academicas
+  actas -->|"id_trimestre"| trimestres
+  actas -->|"id_rubrica"| rubricas
+  anuales_historial -->|"id_anual"| resultados_anuales
+  anuales_historial -->|"id_actor"| usuarios
+  anulaciones_evaluaciones -->|"id_evaluacion"| evaluaciones_academicas
+  anulaciones_evaluaciones -->|"id_solicitante"| usuarios
+  anulaciones_evaluaciones -->|"id_director"| usuarios
+  apoderados -->|"id_persona"| personas
+  asignaciones_docentes -->|"id_oferta"| ofertas_academicas
+  asignaciones_docentes -->|"id_docente"| docentes
+  asistencias_clase -->|"id_sesion"| sesiones_asistencia
+  asistencias_clase -->|"id_matricula"| matriculas
+  asistencias_historial -->|"id_asistencia"| asistencias_clase
+  asistencias_historial -->|"id_actor"| usuarios
+  auditoria_eventos -->|"id_actor"| usuarios
+  autorizaciones_cupo -->|"id_estudiante"| estudiantes
+  autorizaciones_cupo -->|"id_seccion"| secciones
+  autorizaciones_cupo -->|"id_director"| usuarios
+  cierres_anuales -->|"id_anio"| anios_escolares
+  cierres_anuales -->|"id_actor"| usuarios
+  comunicados -->|"id_grado"| grados
+  comunicados -->|"id_seccion"| secciones
+  comunicados -->|"id_actor"| usuarios
+  comunicados_lecturas -->|"id_comunicado, version"| comunicados_versiones
+  comunicados_lecturas -->|"id_usuario"| usuarios
+  comunicados_versiones -->|"id_comunicado"| comunicados
+  comunicados_versiones -->|"id_actor"| usuarios
+  configuracion_operativa -->|"id_rubrica"| rubricas
+  configuracion_operativa -->|"id_politica"| politicas_recuperacion
+  docentes -->|"id_persona"| personas
+  docentes -->|"id_usuario"| usuarios
+  estudiante_apoderado -->|"id_estudiante"| estudiantes
+  estudiante_apoderado -->|"id_apoderado"| apoderados
+  estudiantes -->|"id_persona"| personas
+  estudiantes -->|"id_usuario"| usuarios
+  evaluaciones_academicas -->|"id_acta"| actas
+  eventos_academicos -->|"id_anio"| anios_escolares
+  eventos_academicos -->|"id_acta"| actas
+  eventos_academicos -->|"id_evaluacion"| evaluaciones_academicas
+  eventos_academicos -->|"id_matricula"| matriculas
+  eventos_academicos -->|"id_actor"| usuarios
+  historial_secciones -->|"id_matricula, id_anio"| matriculas
+  historial_secciones -->|"id_seccion, id_anio"| secciones
+  historial_secciones -->|"id_actor"| usuarios
+  historial_secciones -->|"id_autorizacion_cupo"| autorizaciones_cupo
+  horarios_clase -->|"id_asignacion"| asignaciones_docentes
+  horarios_clase -->|"id_aula"| aulas
+  institucion -->|"id_anio_activo"| anios_escolares
+  matriculas -->|"id_estudiante"| estudiantes
+  matriculas -->|"id_anio"| anios_escolares
+  matriculas -->|"id_estudiante, id_apoderado_principal"| estudiante_apoderado
+  notas_academicas -->|"id_evaluacion"| evaluaciones_academicas
+  notas_academicas -->|"id_matricula"| matriculas
+  notas_historial -->|"id_nota"| notas_academicas
+  notas_historial -->|"id_actor"| usuarios
+  ofertas_academicas -->|"id_seccion"| secciones
+  ofertas_academicas -->|"id_curso"| cursos
+  politicas_recuperacion -->|"id_actor"| usuarios
+  recuperaciones_anuales -->|"id_anual"| resultados_anuales
+  recuperaciones_anuales -->|"id_politica"| politicas_recuperacion
+  recuperaciones_anuales -->|"id_director"| usuarios
+  recuperaciones_anuales -->|"id_docente"| usuarios
+  recuperaciones_historial -->|"id_recuperacion"| recuperaciones_anuales
+  recuperaciones_historial -->|"id_actor"| usuarios
+  resultados_anuales -->|"id_matricula"| matriculas
+  resultados_anuales -->|"id_curso"| cursos
+  resultados_historial -->|"id_resultado"| resultados_trimestrales
+  resultados_historial -->|"id_actor"| usuarios
+  resultados_trimestrales -->|"id_acta"| actas
+  resultados_trimestrales -->|"id_matricula"| matriculas
+  revisiones_actas -->|"id_acta"| actas
+  revisiones_actas -->|"id_actor"| usuarios
+  rubricas -->|"id_actor"| usuarios
+  secciones -->|"id_anio"| anios_escolares
+  secciones -->|"id_grado"| grados
+  secciones -->|"id_aula"| aulas
+  sesiones_asistencia -->|"id_horario"| horarios_clase
+  sesiones_asistencia -->|"id_trimestre"| trimestres
+  solicitudes_academicas -->|"id_acta"| actas
+  solicitudes_academicas -->|"id_nota"| notas_academicas
+  solicitudes_academicas -->|"id_solicitante"| usuarios
+  solicitudes_academicas -->|"id_resolutor"| usuarios
+  trimestres -->|"id_anio"| anios_escolares
+  tutorias -->|"id_seccion"| secciones
+  tutorias -->|"id_docente"| docentes
+  usuarios -->|"id_persona"| personas
+  usuarios -->|"id_rol"| roles

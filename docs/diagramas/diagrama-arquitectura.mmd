@@ -1,0 +1,13 @@
+flowchart TB
+  U["Navegador: Director / Docente / Estudiante"] -->|"HTTP localhost 8080"| GF["GlassFish 4.1.1 · Java EE 7 / Java 8"]
+  GF --> F["InstitutionFilter: localhost, sesión versionada, rol, CSRF"]
+  F --> S["InstitutionServlet / AcademicoServlet / OperacionesServlet / PortalServlet"]
+  S --> SV["CoreService / AcademicoService / OperacionesService / PortalService / PanelService / ReporteService / EstabilizacionService"]
+  SV --> DAO["IdentityDao / AcademicoDao / AuditDao"]
+  DAO --> DB["Database: JDBC + CA privada + TLS"]
+  DB --> PROD["educagestion · MySQL 8.4 · 127.0.0.1:3306"]
+  DB --> TEST["educagestion_test · contexto WebEducativaTest"]
+  S --> JSP["JSP bajo WEB-INF · JSTL · assets públicos"]
+  SV --> EX["ExportadorReportes: CSV / OpenPDF 1.3.43 / impresión"]
+  GF --> DEMO["DemoServlet / DatosDemo / JSP DEMO · sin MySQL"]
+  CFG["Configuración privada fuera de Git"] --> DB

@@ -1,0 +1,1544 @@
+// Metadatos reales MySQL 8.4; las restricciones CHECK completas figuran en Note.
+Table actas {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_oferta "int" [not null, note: 'NOT NULL; default=null; ']
+  id_trimestre "int" [not null, note: 'NOT NULL; default=null; ']
+  id_rubrica "int" [not null, note: 'NOT NULL; default=null; ']
+  estado "varchar(15)" [not null, note: 'NOT NULL; default=ABIERTO; ']
+  indexes {
+    (id_oferta,id_trimestre) [unique]
+    (id_rubrica) [name: 'id_rubrica']
+    (id_trimestre) [name: 'id_trimestre']
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `actas` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_oferta` int NOT NULL,
+  `id_trimestre` int NOT NULL,
+  `id_rubrica` int NOT NULL,
+  `estado` varchar(15) NOT NULL DEFAULT 'ABIERTO',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_oferta` (`id_oferta`,`id_trimestre`),
+  KEY `id_trimestre` (`id_trimestre`),
+  KEY `id_rubrica` (`id_rubrica`),
+  CONSTRAINT `actas_ibfk_1` FOREIGN KEY (`id_oferta`) REFERENCES `ofertas_academicas` (`id`),
+  CONSTRAINT `actas_ibfk_2` FOREIGN KEY (`id_trimestre`) REFERENCES `trimestres` (`id`),
+  CONSTRAINT `actas_ibfk_3` FOREIGN KEY (`id_rubrica`) REFERENCES `rubricas` (`id`),
+  CONSTRAINT `actas_chk_1` CHECK ((`estado` in (_utf8mb4'ABIERTO',_utf8mb4'SOLICITADO',_utf8mb4'CERRADO')))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref actas_ibfk_1_actas: actas.(id_oferta) > ofertas_academicas.(id)
+Ref actas_ibfk_2_actas: actas.(id_trimestre) > trimestres.(id)
+Ref actas_ibfk_3_actas: actas.(id_rubrica) > rubricas.(id)
+Table anios_escolares {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  anio "smallint" [not null, note: 'NOT NULL; default=null; ']
+  inicio "date" [not null, note: 'NOT NULL; default=null; ']
+  fin "date" [not null, note: 'NOT NULL; default=null; ']
+  estado "varchar(15)" [not null, note: 'NOT NULL; default=ABIERTO; ']
+  indexes {
+    (anio) [unique]
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `anios_escolares` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `anio` smallint NOT NULL,
+  `inicio` date NOT NULL,
+  `fin` date NOT NULL,
+  `estado` varchar(15) NOT NULL DEFAULT 'ABIERTO',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `anio` (`anio`),
+  CONSTRAINT `anios_escolares_chk_1` CHECK ((`anio` between 2000 and 2200)),
+  CONSTRAINT `anios_escolares_chk_2` CHECK ((`inicio` <= `fin`)),
+  CONSTRAINT `anios_escolares_chk_3` CHECK ((`estado` in (_utf8mb4'PLANIFICADO',_utf8mb4'ABIERTO')))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Table anuales_historial {
+  id "bigint" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_anual "int" [not null, note: 'NOT NULL; default=null; ']
+  promedio "decimal(4,2)" [not null, note: 'NOT NULL; default=null; ']
+  original "tinyint" [not null, note: 'NOT NULL; default=null; ']
+  definitiva "tinyint" [not null, note: 'NOT NULL; default=null; ']
+  id_actor "int" [not null, note: 'NOT NULL; default=null; ']
+  motivo "varchar(500)" [not null, note: 'NOT NULL; default=null; ']
+  fecha "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  indexes {
+    (id_actor) [name: 'id_actor']
+    (id_anual) [name: 'id_anual']
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `anuales_historial` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `id_anual` int NOT NULL,
+  `promedio` decimal(4,2) NOT NULL,
+  `original` tinyint NOT NULL,
+  `definitiva` tinyint NOT NULL,
+  `id_actor` int NOT NULL,
+  `motivo` varchar(500) NOT NULL,
+  `fecha` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  KEY `id_anual` (`id_anual`),
+  KEY `id_actor` (`id_actor`),
+  CONSTRAINT `anuales_historial_ibfk_1` FOREIGN KEY (`id_anual`) REFERENCES `resultados_anuales` (`id`),
+  CONSTRAINT `anuales_historial_ibfk_2` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref anuales_historial_ibfk_1_anuales_historial: anuales_historial.(id_anual) > resultados_anuales.(id)
+Ref anuales_historial_ibfk_2_anuales_historial: anuales_historial.(id_actor) > usuarios.(id)
+Table anulaciones_evaluaciones {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_evaluacion "int" [not null, note: 'NOT NULL; default=null; ']
+  estado "varchar(12)" [not null, note: 'NOT NULL; default=PENDIENTE; ']
+  id_solicitante "int" [not null, note: 'NOT NULL; default=null; ']
+  id_director "int" [note: 'NULL; default=null; ']
+  motivo "varchar(500)" [not null, note: 'NOT NULL; default=null; ']
+  resolucion "varchar(500)" [note: 'NULL; default=null; ']
+  fecha "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  resuelta_en "timestamp(6)" [note: 'NULL; default=null; ']
+  indexes {
+    (id_director) [name: 'id_director']
+    (id_evaluacion) [unique]
+    (id_solicitante) [name: 'id_solicitante']
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `anulaciones_evaluaciones` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_evaluacion` int NOT NULL,
+  `estado` varchar(12) NOT NULL DEFAULT 'PENDIENTE',
+  `id_solicitante` int NOT NULL,
+  `id_director` int DEFAULT NULL,
+  `motivo` varchar(500) NOT NULL,
+  `resolucion` varchar(500) DEFAULT NULL,
+  `fecha` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `resuelta_en` timestamp(6) NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_evaluacion` (`id_evaluacion`),
+  KEY `id_solicitante` (`id_solicitante`),
+  KEY `id_director` (`id_director`),
+  CONSTRAINT `anulaciones_evaluaciones_ibfk_1` FOREIGN KEY (`id_evaluacion`) REFERENCES `evaluaciones_academicas` (`id`),
+  CONSTRAINT `anulaciones_evaluaciones_ibfk_2` FOREIGN KEY (`id_solicitante`) REFERENCES `usuarios` (`id`),
+  CONSTRAINT `anulaciones_evaluaciones_ibfk_3` FOREIGN KEY (`id_director`) REFERENCES `usuarios` (`id`),
+  CONSTRAINT `anulaciones_evaluaciones_chk_1` CHECK ((`estado` in (_utf8mb4'PENDIENTE',_utf8mb4'APROBADA',_utf8mb4'RECHAZADA')))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref anulaciones_evaluaciones_ibfk_1_anulaciones_evaluaciones: anulaciones_evaluaciones.(id_evaluacion) - evaluaciones_academicas.(id)
+Ref anulaciones_evaluaciones_ibfk_2_anulaciones_evaluaciones: anulaciones_evaluaciones.(id_solicitante) > usuarios.(id)
+Ref anulaciones_evaluaciones_ibfk_3_anulaciones_evaluaciones: anulaciones_evaluaciones.(id_director) > usuarios.(id)
+Table apoderados {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_persona "int" [not null, note: 'NOT NULL; default=null; ']
+  indexes {
+    (id_persona) [unique]
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `apoderados` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_persona` int NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_persona` (`id_persona`),
+  CONSTRAINT `apoderados_ibfk_1` FOREIGN KEY (`id_persona`) REFERENCES `personas` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref apoderados_ibfk_1_apoderados: apoderados.(id_persona) - personas.(id)
+Table asignaciones_docentes {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_oferta "int" [not null, note: 'NOT NULL; default=null; ']
+  id_docente "int" [not null, note: 'NOT NULL; default=null; ']
+  inicio "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  fin "timestamp(6)" [note: 'NULL; default=null; ']
+  motivo "varchar(500)" [not null, note: 'NOT NULL; default=null; ']
+  oferta_vigente "int" [note: 'NULL; default=null; STORED GENERATED']
+  indexes {
+    (id_oferta) [name: 'id_oferta']
+    (id_docente,fin) [name: 'ix_carga']
+    (oferta_vigente) [unique]
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `asignaciones_docentes` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_oferta` int NOT NULL,
+  `id_docente` int NOT NULL,
+  `inicio` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `fin` timestamp(6) NULL DEFAULT NULL,
+  `motivo` varchar(500) NOT NULL,
+  `oferta_vigente` int GENERATED ALWAYS AS (if((`fin` is null),`id_oferta`,NULL)) STORED,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `oferta_vigente` (`oferta_vigente`),
+  KEY `id_oferta` (`id_oferta`),
+  KEY `ix_carga` (`id_docente`,`fin`),
+  CONSTRAINT `asignaciones_docentes_ibfk_1` FOREIGN KEY (`id_oferta`) REFERENCES `ofertas_academicas` (`id`),
+  CONSTRAINT `asignaciones_docentes_ibfk_2` FOREIGN KEY (`id_docente`) REFERENCES `docentes` (`id`),
+  CONSTRAINT `asignaciones_docentes_chk_1` CHECK (((`fin` is null) or (`fin` >= `inicio`)))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref asignaciones_docentes_ibfk_1_asignaciones_docentes: asignaciones_docentes.(id_oferta) > ofertas_academicas.(id)
+Ref asignaciones_docentes_ibfk_2_asignaciones_docentes: asignaciones_docentes.(id_docente) > docentes.(id)
+Table asistencias_clase {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_sesion "int" [not null, note: 'NOT NULL; default=null; ']
+  id_matricula "int" [not null, note: 'NOT NULL; default=null; ']
+  estado "varchar(12)" [not null, note: 'NOT NULL; default=PENDIENTE; ']
+  motivo "varchar(500)" [not null, note: 'NOT NULL; default=; ']
+  indexes {
+    (id_matricula) [name: 'id_matricula']
+    (id_sesion,id_matricula) [unique]
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `asistencias_clase` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_sesion` int NOT NULL,
+  `id_matricula` int NOT NULL,
+  `estado` varchar(12) NOT NULL DEFAULT 'PENDIENTE',
+  `motivo` varchar(500) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_sesion` (`id_sesion`,`id_matricula`),
+  KEY `id_matricula` (`id_matricula`),
+  CONSTRAINT `asistencias_clase_ibfk_1` FOREIGN KEY (`id_sesion`) REFERENCES `sesiones_asistencia` (`id`),
+  CONSTRAINT `asistencias_clase_ibfk_2` FOREIGN KEY (`id_matricula`) REFERENCES `matriculas` (`id`),
+  CONSTRAINT `asistencias_clase_chk_1` CHECK ((`estado` in (_utf8mb4'PRESENTE',_utf8mb4'TARDANZA',_utf8mb4'AUSENTE',_utf8mb4'JUSTIFICADO',_utf8mb4'PENDIENTE'))),
+  CONSTRAINT `asistencias_clase_chk_2` CHECK (((`estado` <> _utf8mb4'JUSTIFICADO') or (char_length(trim(`motivo`)) >= 5)))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref asistencias_clase_ibfk_1_asistencias_clase: asistencias_clase.(id_sesion) > sesiones_asistencia.(id)
+Ref asistencias_clase_ibfk_2_asistencias_clase: asistencias_clase.(id_matricula) > matriculas.(id)
+Table asistencias_historial {
+  id "bigint" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_asistencia "int" [not null, note: 'NOT NULL; default=null; ']
+  anterior "varchar(12)" [not null, note: 'NOT NULL; default=null; ']
+  nueva "varchar(12)" [not null, note: 'NOT NULL; default=null; ']
+  motivo_anterior "varchar(500)" [not null, note: 'NOT NULL; default=null; ']
+  motivo_nuevo "varchar(500)" [not null, note: 'NOT NULL; default=null; ']
+  id_actor "int" [not null, note: 'NOT NULL; default=null; ']
+  fecha "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  indexes {
+    (id_actor) [name: 'id_actor']
+    (id_asistencia) [name: 'id_asistencia']
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `asistencias_historial` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `id_asistencia` int NOT NULL,
+  `anterior` varchar(12) NOT NULL,
+  `nueva` varchar(12) NOT NULL,
+  `motivo_anterior` varchar(500) NOT NULL,
+  `motivo_nuevo` varchar(500) NOT NULL,
+  `id_actor` int NOT NULL,
+  `fecha` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  KEY `id_asistencia` (`id_asistencia`),
+  KEY `id_actor` (`id_actor`),
+  CONSTRAINT `asistencias_historial_ibfk_1` FOREIGN KEY (`id_asistencia`) REFERENCES `asistencias_clase` (`id`),
+  CONSTRAINT `asistencias_historial_ibfk_2` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref asistencias_historial_ibfk_1_asistencias_historial: asistencias_historial.(id_asistencia) > asistencias_clase.(id)
+Ref asistencias_historial_ibfk_2_asistencias_historial: asistencias_historial.(id_actor) > usuarios.(id)
+Table auditoria_eventos {
+  id "bigint" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_actor "int" [note: 'NULL; default=null; ']
+  fecha "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  accion "varchar(50)" [not null, note: 'NOT NULL; default=null; ']
+  entidad "varchar(30)" [not null, note: 'NOT NULL; default=null; ']
+  entidad_id "varchar(64)" [not null, note: 'NOT NULL; default=null; ']
+  cambios "json" [not null, note: 'NOT NULL; default=null; ']
+  motivo "varchar(500)" [not null, note: 'NOT NULL; default=null; ']
+  indexes {
+    (id_actor,fecha) [name: 'ix_audit_actor']
+    (entidad,entidad_id,fecha) [name: 'ix_audit_entidad']
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `auditoria_eventos` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `id_actor` int DEFAULT NULL,
+  `fecha` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `accion` varchar(50) NOT NULL,
+  `entidad` varchar(30) NOT NULL,
+  `entidad_id` varchar(64) NOT NULL,
+  `cambios` json NOT NULL,
+  `motivo` varchar(500) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `ix_audit_entidad` (`entidad`,`entidad_id`,`fecha`),
+  KEY `ix_audit_actor` (`id_actor`,`fecha`),
+  CONSTRAINT `auditoria_eventos_ibfk_1` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref auditoria_eventos_ibfk_1_auditoria_eventos: auditoria_eventos.(id_actor) > usuarios.(id)
+Table aulas {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  codigo "varchar(20)" [not null, note: 'NOT NULL; default=null; ']
+  nombre "varchar(80)" [not null, note: 'NOT NULL; default=null; ']
+  capacidad "smallint" [not null, note: 'NOT NULL; default=null; ']
+  activo "tinyint(1)" [not null, note: 'NOT NULL; default=1; ']
+  indexes {
+    (codigo) [unique]
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `aulas` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `codigo` varchar(20) NOT NULL,
+  `nombre` varchar(80) NOT NULL,
+  `capacidad` smallint NOT NULL,
+  `activo` tinyint(1) NOT NULL DEFAULT '1',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `codigo` (`codigo`),
+  CONSTRAINT `aulas_chk_1` CHECK ((`capacidad` between 1 and 200))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Table auth_intentos {
+  clave "char(64)" [not null, note: 'NOT NULL; default=null; ']
+  fallos "int" [not null, note: 'NOT NULL; default=0; ']
+  ventana "timestamp" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP; DEFAULT_GENERATED']
+  bloqueado_hasta "timestamp" [note: 'NULL; default=null; ']
+  indexes {
+    (clave) [pk]
+  }
+  Note: '''
+CREATE TABLE `auth_intentos` (
+  `clave` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `fallos` int NOT NULL DEFAULT '0',
+  `ventana` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `bloqueado_hasta` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`clave`),
+  CONSTRAINT `ck_fallos` CHECK ((`fallos` >= 0))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Table autorizaciones_cupo {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_estudiante "int" [not null, note: 'NOT NULL; default=null; ']
+  id_seccion "int" [not null, note: 'NOT NULL; default=null; ']
+  id_director "int" [not null, note: 'NOT NULL; default=null; ']
+  motivo "varchar(500)" [not null, note: 'NOT NULL; default=null; ']
+  fecha "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  indexes {
+    (id_director) [name: 'id_director']
+    (id_estudiante) [name: 'id_estudiante']
+    (id_seccion) [name: 'id_seccion']
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `autorizaciones_cupo` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_estudiante` int NOT NULL,
+  `id_seccion` int NOT NULL,
+  `id_director` int NOT NULL,
+  `motivo` varchar(500) NOT NULL,
+  `fecha` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  KEY `id_estudiante` (`id_estudiante`),
+  KEY `id_seccion` (`id_seccion`),
+  KEY `id_director` (`id_director`),
+  CONSTRAINT `autorizaciones_cupo_ibfk_1` FOREIGN KEY (`id_estudiante`) REFERENCES `estudiantes` (`id`),
+  CONSTRAINT `autorizaciones_cupo_ibfk_2` FOREIGN KEY (`id_seccion`) REFERENCES `secciones` (`id`),
+  CONSTRAINT `autorizaciones_cupo_ibfk_3` FOREIGN KEY (`id_director`) REFERENCES `usuarios` (`id`),
+  CONSTRAINT `autorizaciones_cupo_chk_1` CHECK ((char_length(trim(`motivo`)) >= 10))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref autorizaciones_cupo_ibfk_1_autorizaciones_cupo: autorizaciones_cupo.(id_estudiante) > estudiantes.(id)
+Ref autorizaciones_cupo_ibfk_2_autorizaciones_cupo: autorizaciones_cupo.(id_seccion) > secciones.(id)
+Ref autorizaciones_cupo_ibfk_3_autorizaciones_cupo: autorizaciones_cupo.(id_director) > usuarios.(id)
+Table cierres_anuales {
+  id_anio "int" [not null, note: 'NOT NULL; default=null; ']
+  cerrado "tinyint(1)" [not null, note: 'NOT NULL; default=0; ']
+  revision "int" [not null, note: 'NOT NULL; default=1; ']
+  id_actor "int" [not null, note: 'NOT NULL; default=null; ']
+  motivo "varchar(500)" [not null, note: 'NOT NULL; default=null; ']
+  fecha "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  indexes {
+    (id_actor) [name: 'id_actor']
+    (id_anio) [pk]
+  }
+  Note: '''
+CREATE TABLE `cierres_anuales` (
+  `id_anio` int NOT NULL,
+  `cerrado` tinyint(1) NOT NULL DEFAULT '0',
+  `revision` int NOT NULL DEFAULT '1',
+  `id_actor` int NOT NULL,
+  `motivo` varchar(500) NOT NULL,
+  `fecha` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id_anio`),
+  KEY `id_actor` (`id_actor`),
+  CONSTRAINT `cierres_anuales_ibfk_1` FOREIGN KEY (`id_anio`) REFERENCES `anios_escolares` (`id`),
+  CONSTRAINT `cierres_anuales_ibfk_2` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`),
+  CONSTRAINT `cierres_anuales_chk_1` CHECK ((char_length(trim(`motivo`)) >= 5))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref cierres_anuales_ibfk_1_cierres_anuales: cierres_anuales.(id_anio) - anios_escolares.(id)
+Ref cierres_anuales_ibfk_2_cierres_anuales: cierres_anuales.(id_actor) > usuarios.(id)
+Table comunicados {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  titulo "varchar(180)" [not null, note: 'NOT NULL; default=null; ']
+  contenido "text" [not null, note: 'NOT NULL; default=null; ']
+  fecha "date" [not null, note: 'NOT NULL; default=null; ']
+  prioridad "varchar(12)" [not null, note: 'NOT NULL; default=null; ']
+  estado "varchar(12)" [not null, note: 'NOT NULL; default=BORRADOR; ']
+  destino "varchar(15)" [not null, note: 'NOT NULL; default=null; ']
+  id_grado "tinyint" [note: 'NULL; default=null; ']
+  id_seccion "int" [note: 'NULL; default=null; ']
+  version "int" [not null, note: 'NOT NULL; default=1; ']
+  id_actor "int" [not null, note: 'NOT NULL; default=null; ']
+  actualizado "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  indexes {
+    (id_actor) [name: 'id_actor']
+    (id_grado) [name: 'id_grado']
+    (id_seccion) [name: 'id_seccion']
+    (estado,fecha,prioridad) [name: 'ix_comunicados']
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `comunicados` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `titulo` varchar(180) NOT NULL,
+  `contenido` text NOT NULL,
+  `fecha` date NOT NULL,
+  `prioridad` varchar(12) NOT NULL,
+  `estado` varchar(12) NOT NULL DEFAULT 'BORRADOR',
+  `destino` varchar(15) NOT NULL,
+  `id_grado` tinyint DEFAULT NULL,
+  `id_seccion` int DEFAULT NULL,
+  `version` int NOT NULL DEFAULT '1',
+  `id_actor` int NOT NULL,
+  `actualizado` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  KEY `id_grado` (`id_grado`),
+  KEY `id_seccion` (`id_seccion`),
+  KEY `id_actor` (`id_actor`),
+  KEY `ix_comunicados` (`estado`,`fecha`,`prioridad`),
+  CONSTRAINT `comunicados_ibfk_1` FOREIGN KEY (`id_grado`) REFERENCES `grados` (`id`),
+  CONSTRAINT `comunicados_ibfk_2` FOREIGN KEY (`id_seccion`) REFERENCES `secciones` (`id`),
+  CONSTRAINT `comunicados_ibfk_3` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`),
+  CONSTRAINT `comunicados_chk_1` CHECK ((`prioridad` in (_utf8mb4'NORMAL',_utf8mb4'IMPORTANTE',_utf8mb4'URGENTE'))),
+  CONSTRAINT `comunicados_chk_2` CHECK ((`estado` in (_utf8mb4'BORRADOR',_utf8mb4'PUBLICADO',_utf8mb4'ARCHIVADO'))),
+  CONSTRAINT `comunicados_chk_3` CHECK ((`destino` in (_utf8mb4'INSTITUCION',_utf8mb4'DOCENTES',_utf8mb4'ESTUDIANTES',_utf8mb4'GRADO',_utf8mb4'SECCION'))),
+  CONSTRAINT `comunicados_chk_4` CHECK ((((`destino` = _utf8mb4'GRADO') and (`id_grado` is not null) and (`id_seccion` is null)) or ((`destino` = _utf8mb4'SECCION') and (`id_seccion` is not null) and (`id_grado` is null)) or ((`destino` in (_utf8mb4'INSTITUCION',_utf8mb4'DOCENTES',_utf8mb4'ESTUDIANTES')) and (`id_grado` is null) and (`id_seccion` is null)))),
+  CONSTRAINT `comunicados_chk_5` CHECK ((`version` > 0))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref comunicados_ibfk_1_comunicados: comunicados.(id_grado) > grados.(id)
+Ref comunicados_ibfk_2_comunicados: comunicados.(id_seccion) > secciones.(id)
+Ref comunicados_ibfk_3_comunicados: comunicados.(id_actor) > usuarios.(id)
+Table comunicados_lecturas {
+  id_comunicado "int" [not null, note: 'NOT NULL; default=null; ']
+  version "int" [not null, note: 'NOT NULL; default=null; ']
+  id_usuario "int" [not null, note: 'NOT NULL; default=null; ']
+  fecha "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  indexes {
+    (id_usuario) [name: 'id_usuario']
+    (id_comunicado,version,id_usuario) [pk]
+  }
+  Note: '''
+CREATE TABLE `comunicados_lecturas` (
+  `id_comunicado` int NOT NULL,
+  `version` int NOT NULL,
+  `id_usuario` int NOT NULL,
+  `fecha` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id_comunicado`,`version`,`id_usuario`),
+  KEY `id_usuario` (`id_usuario`),
+  CONSTRAINT `comunicados_lecturas_ibfk_1` FOREIGN KEY (`id_comunicado`, `version`) REFERENCES `comunicados_versiones` (`id_comunicado`, `version`),
+  CONSTRAINT `comunicados_lecturas_ibfk_2` FOREIGN KEY (`id_usuario`) REFERENCES `usuarios` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref comunicados_lecturas_ibfk_1_comunicados_lecturas: comunicados_lecturas.(id_comunicado,version) > comunicados_versiones.(id_comunicado,version)
+Ref comunicados_lecturas_ibfk_2_comunicados_lecturas: comunicados_lecturas.(id_usuario) > usuarios.(id)
+Table comunicados_versiones {
+  id_comunicado "int" [not null, note: 'NOT NULL; default=null; ']
+  version "int" [not null, note: 'NOT NULL; default=null; ']
+  titulo "varchar(180)" [not null, note: 'NOT NULL; default=null; ']
+  contenido "text" [not null, note: 'NOT NULL; default=null; ']
+  fecha "date" [not null, note: 'NOT NULL; default=null; ']
+  prioridad "varchar(12)" [not null, note: 'NOT NULL; default=null; ']
+  estado "varchar(12)" [not null, note: 'NOT NULL; default=null; ']
+  destino "varchar(15)" [not null, note: 'NOT NULL; default=null; ']
+  id_grado "tinyint" [note: 'NULL; default=null; ']
+  id_seccion "int" [note: 'NULL; default=null; ']
+  id_actor "int" [not null, note: 'NOT NULL; default=null; ']
+  registrado "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  indexes {
+    (id_actor) [name: 'id_actor']
+    (id_comunicado,version) [pk]
+  }
+  Note: '''
+CREATE TABLE `comunicados_versiones` (
+  `id_comunicado` int NOT NULL,
+  `version` int NOT NULL,
+  `titulo` varchar(180) NOT NULL,
+  `contenido` text NOT NULL,
+  `fecha` date NOT NULL,
+  `prioridad` varchar(12) NOT NULL,
+  `estado` varchar(12) NOT NULL,
+  `destino` varchar(15) NOT NULL,
+  `id_grado` tinyint DEFAULT NULL,
+  `id_seccion` int DEFAULT NULL,
+  `id_actor` int NOT NULL,
+  `registrado` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id_comunicado`,`version`),
+  KEY `id_actor` (`id_actor`),
+  CONSTRAINT `comunicados_versiones_ibfk_1` FOREIGN KEY (`id_comunicado`) REFERENCES `comunicados` (`id`),
+  CONSTRAINT `comunicados_versiones_ibfk_2` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref comunicados_versiones_ibfk_1_comunicados_versiones: comunicados_versiones.(id_comunicado) > comunicados.(id)
+Ref comunicados_versiones_ibfk_2_comunicados_versiones: comunicados_versiones.(id_actor) > usuarios.(id)
+Table configuracion_operativa {
+  id "tinyint" [not null, note: 'NOT NULL; default=null; ']
+  id_rubrica "int" [not null, note: 'NOT NULL; default=null; ']
+  id_politica "int" [note: 'NULL; default=null; ']
+  indexes {
+    (id_politica) [name: 'id_politica']
+    (id_rubrica) [name: 'id_rubrica']
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `configuracion_operativa` (
+  `id` tinyint NOT NULL,
+  `id_rubrica` int NOT NULL,
+  `id_politica` int DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `id_rubrica` (`id_rubrica`),
+  KEY `id_politica` (`id_politica`),
+  CONSTRAINT `configuracion_operativa_ibfk_1` FOREIGN KEY (`id_rubrica`) REFERENCES `rubricas` (`id`),
+  CONSTRAINT `configuracion_operativa_ibfk_2` FOREIGN KEY (`id_politica`) REFERENCES `politicas_recuperacion` (`id`),
+  CONSTRAINT `configuracion_operativa_chk_1` CHECK ((`id` = 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref configuracion_operativa_ibfk_1_configuracion_operativa: configuracion_operativa.(id_rubrica) > rubricas.(id)
+Ref configuracion_operativa_ibfk_2_configuracion_operativa: configuracion_operativa.(id_politica) > politicas_recuperacion.(id)
+Table cursos {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  codigo "varchar(20)" [not null, note: 'NOT NULL; default=null; ']
+  nombre "varchar(100)" [not null, note: 'NOT NULL; default=null; ']
+  horas_semanales "decimal(4,1)" [not null, note: 'NOT NULL; default=null; ']
+  activo "tinyint(1)" [not null, note: 'NOT NULL; default=1; ']
+  indexes {
+    (codigo) [unique]
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `cursos` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `codigo` varchar(20) NOT NULL,
+  `nombre` varchar(100) NOT NULL,
+  `horas_semanales` decimal(4,1) NOT NULL,
+  `activo` tinyint(1) NOT NULL DEFAULT '1',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `codigo` (`codigo`),
+  CONSTRAINT `cursos_chk_1` CHECK (((`horas_semanales` > 0) and (`horas_semanales` <= 40)))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Table docentes {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_persona "int" [not null, note: 'NOT NULL; default=null; ']
+  id_usuario "int" [not null, note: 'NOT NULL; default=null; ']
+  codigo "varchar(30)" [not null, note: 'NOT NULL; default=null; ']
+  especialidad "varchar(150)" [not null, note: 'NOT NULL; default=null; ']
+  indexes {
+    (codigo) [unique]
+    (id_persona) [unique]
+    (id_usuario) [unique]
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `docentes` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_persona` int NOT NULL,
+  `id_usuario` int NOT NULL,
+  `codigo` varchar(30) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `especialidad` varchar(150) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_persona` (`id_persona`),
+  UNIQUE KEY `id_usuario` (`id_usuario`),
+  UNIQUE KEY `codigo` (`codigo`),
+  CONSTRAINT `docentes_ibfk_1` FOREIGN KEY (`id_persona`) REFERENCES `personas` (`id`),
+  CONSTRAINT `docentes_ibfk_2` FOREIGN KEY (`id_usuario`) REFERENCES `usuarios` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref docentes_ibfk_1_docentes: docentes.(id_persona) - personas.(id)
+Ref docentes_ibfk_2_docentes: docentes.(id_usuario) - usuarios.(id)
+Table estudiante_apoderado {
+  id_estudiante "int" [not null, note: 'NOT NULL; default=null; ']
+  id_apoderado "int" [not null, note: 'NOT NULL; default=null; ']
+  parentesco "varchar(40)" [not null, note: 'NOT NULL; default=null; ']
+  activo "tinyint(1)" [not null, note: 'NOT NULL; default=1; ']
+  indexes {
+    (id_apoderado) [name: 'id_apoderado']
+    (id_estudiante,id_apoderado) [pk]
+  }
+  Note: '''
+CREATE TABLE `estudiante_apoderado` (
+  `id_estudiante` int NOT NULL,
+  `id_apoderado` int NOT NULL,
+  `parentesco` varchar(40) NOT NULL,
+  `activo` tinyint(1) NOT NULL DEFAULT '1',
+  PRIMARY KEY (`id_estudiante`,`id_apoderado`),
+  KEY `id_apoderado` (`id_apoderado`),
+  CONSTRAINT `estudiante_apoderado_ibfk_1` FOREIGN KEY (`id_estudiante`) REFERENCES `estudiantes` (`id`),
+  CONSTRAINT `estudiante_apoderado_ibfk_2` FOREIGN KEY (`id_apoderado`) REFERENCES `apoderados` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref estudiante_apoderado_ibfk_1_estudiante_apoderado: estudiante_apoderado.(id_estudiante) > estudiantes.(id)
+Ref estudiante_apoderado_ibfk_2_estudiante_apoderado: estudiante_apoderado.(id_apoderado) > apoderados.(id)
+Table estudiantes {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_persona "int" [not null, note: 'NOT NULL; default=null; ']
+  id_usuario "int" [not null, note: 'NOT NULL; default=null; ']
+  codigo "varchar(30)" [not null, note: 'NOT NULL; default=null; ']
+  indexes {
+    (codigo) [unique]
+    (id_persona) [unique]
+    (id_usuario) [unique]
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `estudiantes` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_persona` int NOT NULL,
+  `id_usuario` int NOT NULL,
+  `codigo` varchar(30) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_persona` (`id_persona`),
+  UNIQUE KEY `id_usuario` (`id_usuario`),
+  UNIQUE KEY `codigo` (`codigo`),
+  CONSTRAINT `estudiantes_ibfk_1` FOREIGN KEY (`id_persona`) REFERENCES `personas` (`id`),
+  CONSTRAINT `estudiantes_ibfk_2` FOREIGN KEY (`id_usuario`) REFERENCES `usuarios` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref estudiantes_ibfk_1_estudiantes: estudiantes.(id_persona) - personas.(id)
+Ref estudiantes_ibfk_2_estudiantes: estudiantes.(id_usuario) - usuarios.(id)
+Table evaluaciones_academicas {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_acta "int" [not null, note: 'NOT NULL; default=null; ']
+  categoria "varchar(12)" [not null, note: 'NOT NULL; default=null; ']
+  titulo "varchar(150)" [not null, note: 'NOT NULL; default=null; ']
+  descripcion "varchar(1000)" [not null, note: 'NOT NULL; default=null; ']
+  fecha "date" [not null, note: 'NOT NULL; default=null; ']
+  indexes {
+    (id_acta,categoria,fecha) [name: 'ix_evaluaciones']
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `evaluaciones_academicas` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_acta` int NOT NULL,
+  `categoria` varchar(12) NOT NULL,
+  `titulo` varchar(150) NOT NULL,
+  `descripcion` varchar(1000) NOT NULL,
+  `fecha` date NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `ix_evaluaciones` (`id_acta`,`categoria`,`fecha`),
+  CONSTRAINT `evaluaciones_academicas_ibfk_1` FOREIGN KEY (`id_acta`) REFERENCES `actas` (`id`),
+  CONSTRAINT `evaluaciones_academicas_chk_1` CHECK ((`categoria` in (_utf8mb4'TAREAS',_utf8mb4'PRACTICAS',_utf8mb4'EXAMENES')))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref evaluaciones_academicas_ibfk_1_evaluaciones_academicas: evaluaciones_academicas.(id_acta) > actas.(id)
+Table eventos_academicos {
+  id "bigint" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_anio "int" [not null, note: 'NOT NULL; default=null; ']
+  id_acta "int" [note: 'NULL; default=null; ']
+  id_evaluacion "int" [note: 'NULL; default=null; ']
+  id_matricula "int" [note: 'NULL; default=null; ']
+  accion "varchar(40)" [not null, note: 'NOT NULL; default=null; ']
+  id_actor "int" [not null, note: 'NOT NULL; default=null; ']
+  motivo "varchar(500)" [not null, note: 'NOT NULL; default=null; ']
+  fecha "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  indexes {
+    (id_acta) [name: 'id_acta']
+    (id_actor) [name: 'id_actor']
+    (id_evaluacion) [name: 'id_evaluacion']
+    (id_matricula) [name: 'id_matricula']
+    (id_anio,fecha) [name: 'ix_eventos_anio']
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `eventos_academicos` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `id_anio` int NOT NULL,
+  `id_acta` int DEFAULT NULL,
+  `id_evaluacion` int DEFAULT NULL,
+  `id_matricula` int DEFAULT NULL,
+  `accion` varchar(40) NOT NULL,
+  `id_actor` int NOT NULL,
+  `motivo` varchar(500) NOT NULL,
+  `fecha` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  KEY `id_acta` (`id_acta`),
+  KEY `id_evaluacion` (`id_evaluacion`),
+  KEY `id_matricula` (`id_matricula`),
+  KEY `id_actor` (`id_actor`),
+  KEY `ix_eventos_anio` (`id_anio`,`fecha`),
+  CONSTRAINT `eventos_academicos_ibfk_1` FOREIGN KEY (`id_anio`) REFERENCES `anios_escolares` (`id`),
+  CONSTRAINT `eventos_academicos_ibfk_2` FOREIGN KEY (`id_acta`) REFERENCES `actas` (`id`),
+  CONSTRAINT `eventos_academicos_ibfk_3` FOREIGN KEY (`id_evaluacion`) REFERENCES `evaluaciones_academicas` (`id`),
+  CONSTRAINT `eventos_academicos_ibfk_4` FOREIGN KEY (`id_matricula`) REFERENCES `matriculas` (`id`),
+  CONSTRAINT `eventos_academicos_ibfk_5` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`),
+  CONSTRAINT `eventos_academicos_chk_1` CHECK ((char_length(trim(`motivo`)) >= 5))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref eventos_academicos_ibfk_1_eventos_academicos: eventos_academicos.(id_anio) > anios_escolares.(id)
+Ref eventos_academicos_ibfk_2_eventos_academicos: eventos_academicos.(id_acta) > actas.(id)
+Ref eventos_academicos_ibfk_3_eventos_academicos: eventos_academicos.(id_evaluacion) > evaluaciones_academicas.(id)
+Ref eventos_academicos_ibfk_4_eventos_academicos: eventos_academicos.(id_matricula) > matriculas.(id)
+Ref eventos_academicos_ibfk_5_eventos_academicos: eventos_academicos.(id_actor) > usuarios.(id)
+Table grados {
+  id "tinyint" [not null, note: 'NOT NULL; default=null; ']
+  nombre "varchar(30)" [not null, note: 'NOT NULL; default=null; ']
+  activo "tinyint(1)" [not null, note: 'NOT NULL; default=1; ']
+  indexes {
+    (nombre) [unique]
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `grados` (
+  `id` tinyint NOT NULL,
+  `nombre` varchar(30) NOT NULL,
+  `activo` tinyint(1) NOT NULL DEFAULT '1',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `nombre` (`nombre`),
+  CONSTRAINT `grados_chk_1` CHECK ((`id` between 1 and 5))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Table historial_secciones {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_matricula "int" [not null, note: 'NOT NULL; default=null; ']
+  id_anio "int" [not null, note: 'NOT NULL; default=null; ']
+  id_seccion "int" [not null, note: 'NOT NULL; default=null; ']
+  inicio "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  fin "timestamp(6)" [note: 'NULL; default=null; ']
+  motivo "varchar(500)" [not null, note: 'NOT NULL; default=null; ']
+  id_actor "int" [not null, note: 'NOT NULL; default=null; ']
+  id_autorizacion_cupo "int" [note: 'NULL; default=null; ']
+  matricula_vigente "int" [note: 'NULL; default=null; STORED GENERATED']
+  indexes {
+    (id_actor) [name: 'id_actor']
+    (id_autorizacion_cupo) [name: 'id_autorizacion_cupo']
+    (id_matricula,id_anio) [name: 'id_matricula']
+    (id_seccion,id_anio) [name: 'id_seccion']
+    (id_seccion,fin,id_matricula) [name: 'ix_ocupacion']
+    (matricula_vigente) [unique]
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `historial_secciones` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_matricula` int NOT NULL,
+  `id_anio` int NOT NULL,
+  `id_seccion` int NOT NULL,
+  `inicio` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `fin` timestamp(6) NULL DEFAULT NULL,
+  `motivo` varchar(500) NOT NULL,
+  `id_actor` int NOT NULL,
+  `id_autorizacion_cupo` int DEFAULT NULL,
+  `matricula_vigente` int GENERATED ALWAYS AS (if((`fin` is null),`id_matricula`,NULL)) STORED,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `matricula_vigente` (`matricula_vigente`),
+  KEY `id_matricula` (`id_matricula`,`id_anio`),
+  KEY `id_seccion` (`id_seccion`,`id_anio`),
+  KEY `id_actor` (`id_actor`),
+  KEY `id_autorizacion_cupo` (`id_autorizacion_cupo`),
+  KEY `ix_ocupacion` (`id_seccion`,`fin`,`id_matricula`),
+  CONSTRAINT `historial_secciones_ibfk_1` FOREIGN KEY (`id_matricula`, `id_anio`) REFERENCES `matriculas` (`id`, `id_anio`),
+  CONSTRAINT `historial_secciones_ibfk_2` FOREIGN KEY (`id_seccion`, `id_anio`) REFERENCES `secciones` (`id`, `id_anio`),
+  CONSTRAINT `historial_secciones_ibfk_3` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`),
+  CONSTRAINT `historial_secciones_ibfk_4` FOREIGN KEY (`id_autorizacion_cupo`) REFERENCES `autorizaciones_cupo` (`id`),
+  CONSTRAINT `historial_secciones_chk_1` CHECK (((`fin` is null) or (`fin` >= `inicio`)))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref historial_secciones_ibfk_1_historial_secciones: historial_secciones.(id_matricula,id_anio) > matriculas.(id,id_anio)
+Ref historial_secciones_ibfk_2_historial_secciones: historial_secciones.(id_seccion,id_anio) > secciones.(id,id_anio)
+Ref historial_secciones_ibfk_3_historial_secciones: historial_secciones.(id_actor) > usuarios.(id)
+Ref historial_secciones_ibfk_4_historial_secciones: historial_secciones.(id_autorizacion_cupo) > autorizaciones_cupo.(id)
+Table horarios_clase {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_asignacion "int" [not null, note: 'NOT NULL; default=null; ']
+  id_aula "int" [not null, note: 'NOT NULL; default=null; ']
+  dia "tinyint" [not null, note: 'NOT NULL; default=null; ']
+  inicio "time" [not null, note: 'NOT NULL; default=null; ']
+  fin "time" [not null, note: 'NOT NULL; default=null; ']
+  activo "tinyint(1)" [not null, note: 'NOT NULL; default=1; ']
+  indexes {
+    (id_asignacion) [name: 'id_asignacion']
+    (id_aula,dia,activo) [name: 'ix_aula_hora']
+    (dia,activo,inicio,fin) [name: 'ix_horario']
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `horarios_clase` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_asignacion` int NOT NULL,
+  `id_aula` int NOT NULL,
+  `dia` tinyint NOT NULL,
+  `inicio` time NOT NULL,
+  `fin` time NOT NULL,
+  `activo` tinyint(1) NOT NULL DEFAULT '1',
+  PRIMARY KEY (`id`),
+  KEY `id_asignacion` (`id_asignacion`),
+  KEY `ix_horario` (`dia`,`activo`,`inicio`,`fin`),
+  KEY `ix_aula_hora` (`id_aula`,`dia`,`activo`),
+  CONSTRAINT `horarios_clase_ibfk_1` FOREIGN KEY (`id_asignacion`) REFERENCES `asignaciones_docentes` (`id`),
+  CONSTRAINT `horarios_clase_ibfk_2` FOREIGN KEY (`id_aula`) REFERENCES `aulas` (`id`),
+  CONSTRAINT `horarios_clase_chk_1` CHECK ((`dia` between 1 and 7)),
+  CONSTRAINT `horarios_clase_chk_2` CHECK ((`inicio` < `fin`))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref horarios_clase_ibfk_1_horarios_clase: horarios_clase.(id_asignacion) > asignaciones_docentes.(id)
+Ref horarios_clase_ibfk_2_horarios_clase: horarios_clase.(id_aula) > aulas.(id)
+Table institucion {
+  id "tinyint" [not null, note: 'NOT NULL; default=null; ']
+  nombre "varchar(150)" [not null, note: 'NOT NULL; default=EduGestión Secundaria; ']
+  codigo_modular "varchar(20)" [note: 'NULL; default=null; ']
+  direccion "varchar(250)" [note: 'NULL; default=null; ']
+  telefono "varchar(30)" [note: 'NULL; default=null; ']
+  correo "varchar(254)" [note: 'NULL; default=null; ']
+  director "varchar(150)" [note: 'NULL; default=null; ']
+  id_anio_activo "int" [note: 'NULL; default=null; ']
+  indexes {
+    (id_anio_activo) [name: 'id_anio_activo']
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `institucion` (
+  `id` tinyint NOT NULL,
+  `nombre` varchar(150) NOT NULL DEFAULT 'EduGestión Secundaria',
+  `codigo_modular` varchar(20) DEFAULT NULL,
+  `direccion` varchar(250) DEFAULT NULL,
+  `telefono` varchar(30) DEFAULT NULL,
+  `correo` varchar(254) DEFAULT NULL,
+  `director` varchar(150) DEFAULT NULL,
+  `id_anio_activo` int DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `id_anio_activo` (`id_anio_activo`),
+  CONSTRAINT `institucion_ibfk_1` FOREIGN KEY (`id_anio_activo`) REFERENCES `anios_escolares` (`id`),
+  CONSTRAINT `institucion_chk_1` CHECK ((`id` = 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref institucion_ibfk_1_institucion: institucion.(id_anio_activo) > anios_escolares.(id)
+Table matriculas {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_estudiante "int" [not null, note: 'NOT NULL; default=null; ']
+  id_anio "int" [not null, note: 'NOT NULL; default=null; ']
+  id_apoderado_principal "int" [not null, note: 'NOT NULL; default=null; ']
+  fecha "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  estado "varchar(15)" [not null, note: 'NOT NULL; default=ACTIVA; ']
+  motivo_estado "varchar(500)" [note: 'NULL; default=null; ']
+  indexes {
+    (id,id_anio) [unique]
+    (id_anio) [name: 'id_anio']
+    (id_estudiante,id_anio) [unique]
+    (id_estudiante,id_apoderado_principal) [name: 'id_estudiante_2']
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `matriculas` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_estudiante` int NOT NULL,
+  `id_anio` int NOT NULL,
+  `id_apoderado_principal` int NOT NULL,
+  `fecha` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `estado` varchar(15) NOT NULL DEFAULT 'ACTIVA',
+  `motivo_estado` varchar(500) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_estudiante` (`id_estudiante`,`id_anio`),
+  UNIQUE KEY `id` (`id`,`id_anio`),
+  KEY `id_anio` (`id_anio`),
+  KEY `id_estudiante_2` (`id_estudiante`,`id_apoderado_principal`),
+  CONSTRAINT `matriculas_ibfk_1` FOREIGN KEY (`id_estudiante`) REFERENCES `estudiantes` (`id`),
+  CONSTRAINT `matriculas_ibfk_2` FOREIGN KEY (`id_anio`) REFERENCES `anios_escolares` (`id`),
+  CONSTRAINT `matriculas_ibfk_3` FOREIGN KEY (`id_estudiante`, `id_apoderado_principal`) REFERENCES `estudiante_apoderado` (`id_estudiante`, `id_apoderado`),
+  CONSTRAINT `matriculas_chk_1` CHECK ((`estado` in (_utf8mb4'ACTIVA',_utf8mb4'RETIRADA')))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref matriculas_ibfk_1_matriculas: matriculas.(id_estudiante) > estudiantes.(id)
+Ref matriculas_ibfk_2_matriculas: matriculas.(id_anio) > anios_escolares.(id)
+Ref matriculas_ibfk_3_matriculas: matriculas.(id_estudiante,id_apoderado_principal) > estudiante_apoderado.(id_estudiante,id_apoderado)
+Table notas_academicas {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_evaluacion "int" [not null, note: 'NOT NULL; default=null; ']
+  id_matricula "int" [not null, note: 'NOT NULL; default=null; ']
+  nota "decimal(4,2)" [note: 'NULL; default=null; ']
+  publicada "tinyint(1)" [not null, note: 'NOT NULL; default=0; ']
+  indexes {
+    (id_evaluacion,id_matricula) [unique]
+    (id_matricula) [name: 'id_matricula']
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `notas_academicas` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_evaluacion` int NOT NULL,
+  `id_matricula` int NOT NULL,
+  `nota` decimal(4,2) DEFAULT NULL,
+  `publicada` tinyint(1) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_evaluacion` (`id_evaluacion`,`id_matricula`),
+  KEY `id_matricula` (`id_matricula`),
+  CONSTRAINT `notas_academicas_ibfk_1` FOREIGN KEY (`id_evaluacion`) REFERENCES `evaluaciones_academicas` (`id`),
+  CONSTRAINT `notas_academicas_ibfk_2` FOREIGN KEY (`id_matricula`) REFERENCES `matriculas` (`id`),
+  CONSTRAINT `notas_academicas_chk_1` CHECK (((`nota` is null) or (`nota` between 0 and 20))),
+  CONSTRAINT `notas_academicas_chk_2` CHECK (((`publicada` = 0) or (`nota` is not null)))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref notas_academicas_ibfk_1_notas_academicas: notas_academicas.(id_evaluacion) > evaluaciones_academicas.(id)
+Ref notas_academicas_ibfk_2_notas_academicas: notas_academicas.(id_matricula) > matriculas.(id)
+Table notas_historial {
+  id "bigint" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_nota "int" [not null, note: 'NOT NULL; default=null; ']
+  anterior "decimal(4,2)" [note: 'NULL; default=null; ']
+  nueva "decimal(4,2)" [note: 'NULL; default=null; ']
+  publicada_anterior "tinyint(1)" [not null, note: 'NOT NULL; default=null; ']
+  publicada_nueva "tinyint(1)" [not null, note: 'NOT NULL; default=null; ']
+  id_actor "int" [not null, note: 'NOT NULL; default=null; ']
+  motivo "varchar(500)" [not null, note: 'NOT NULL; default=null; ']
+  fecha "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  indexes {
+    (id_actor) [name: 'id_actor']
+    (id_nota) [name: 'id_nota']
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `notas_historial` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `id_nota` int NOT NULL,
+  `anterior` decimal(4,2) DEFAULT NULL,
+  `nueva` decimal(4,2) DEFAULT NULL,
+  `publicada_anterior` tinyint(1) NOT NULL,
+  `publicada_nueva` tinyint(1) NOT NULL,
+  `id_actor` int NOT NULL,
+  `motivo` varchar(500) NOT NULL,
+  `fecha` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  KEY `id_nota` (`id_nota`),
+  KEY `id_actor` (`id_actor`),
+  CONSTRAINT `notas_historial_ibfk_1` FOREIGN KEY (`id_nota`) REFERENCES `notas_academicas` (`id`),
+  CONSTRAINT `notas_historial_ibfk_2` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref notas_historial_ibfk_1_notas_historial: notas_historial.(id_nota) > notas_academicas.(id)
+Ref notas_historial_ibfk_2_notas_historial: notas_historial.(id_actor) > usuarios.(id)
+Table ofertas_academicas {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_seccion "int" [not null, note: 'NOT NULL; default=null; ']
+  id_curso "int" [not null, note: 'NOT NULL; default=null; ']
+  horas_semanales "decimal(4,1)" [not null, note: 'NOT NULL; default=null; ']
+  activo "tinyint(1)" [not null, note: 'NOT NULL; default=1; ']
+  indexes {
+    (id_curso) [name: 'id_curso']
+    (id_seccion,id_curso) [unique]
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `ofertas_academicas` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_seccion` int NOT NULL,
+  `id_curso` int NOT NULL,
+  `horas_semanales` decimal(4,1) NOT NULL,
+  `activo` tinyint(1) NOT NULL DEFAULT '1',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_seccion` (`id_seccion`,`id_curso`),
+  KEY `id_curso` (`id_curso`),
+  CONSTRAINT `ofertas_academicas_ibfk_1` FOREIGN KEY (`id_seccion`) REFERENCES `secciones` (`id`),
+  CONSTRAINT `ofertas_academicas_ibfk_2` FOREIGN KEY (`id_curso`) REFERENCES `cursos` (`id`),
+  CONSTRAINT `ofertas_academicas_chk_1` CHECK (((`horas_semanales` > 0) and (`horas_semanales` <= 40)))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref ofertas_academicas_ibfk_1_ofertas_academicas: ofertas_academicas.(id_seccion) > secciones.(id)
+Ref ofertas_academicas_ibfk_2_ofertas_academicas: ofertas_academicas.(id_curso) > cursos.(id)
+Table personas {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  nombres "varchar(100)" [not null, note: 'NOT NULL; default=null; ']
+  apellidos "varchar(100)" [not null, note: 'NOT NULL; default=null; ']
+  tipo_documento "varchar(12)" [not null, note: 'NOT NULL; default=null; ']
+  numero_documento "varchar(30)" [not null, note: 'NOT NULL; default=null; ']
+  pais_emisor "char(2)" [not null, note: 'NOT NULL; default=null; ']
+  fecha_nacimiento "date" [note: 'NULL; default=null; ']
+  correo "varchar(254)" [note: 'NULL; default=null; ']
+  telefono "varchar(25)" [note: 'NULL; default=null; ']
+  direccion "varchar(255)" [note: 'NULL; default=null; ']
+  creada_en "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  indexes {
+    (id) [pk]
+    (tipo_documento,pais_emisor,numero_documento) [unique]
+  }
+  Note: '''
+CREATE TABLE `personas` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `nombres` varchar(100) NOT NULL,
+  `apellidos` varchar(100) NOT NULL,
+  `tipo_documento` varchar(12) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `numero_documento` varchar(30) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `pais_emisor` char(2) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `fecha_nacimiento` date DEFAULT NULL,
+  `correo` varchar(254) DEFAULT NULL,
+  `telefono` varchar(25) DEFAULT NULL,
+  `direccion` varchar(255) DEFAULT NULL,
+  `creada_en` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_documento` (`tipo_documento`,`pais_emisor`,`numero_documento`),
+  CONSTRAINT `ck_nombres` CHECK (((char_length(trim(`nombres`)) > 0) and (char_length(trim(`apellidos`)) > 0))),
+  CONSTRAINT `ck_tipo_doc` CHECK ((`tipo_documento` in (_utf8mb4'DNI',_utf8mb4'CE',_utf8mb4'PASAPORTE')))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Table politicas_recuperacion {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  modalidad "char(1)" [not null, note: 'NOT NULL; default=null; ']
+  id_actor "int" [not null, note: 'NOT NULL; default=null; ']
+  fecha "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  indexes {
+    (id_actor) [name: 'id_actor']
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `politicas_recuperacion` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `modalidad` char(1) NOT NULL,
+  `id_actor` int NOT NULL,
+  `fecha` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  KEY `id_actor` (`id_actor`),
+  CONSTRAINT `politicas_recuperacion_ibfk_1` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`),
+  CONSTRAINT `politicas_recuperacion_chk_1` CHECK ((`modalidad` in (_utf8mb4'A',_utf8mb4'B',_utf8mb4'C')))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref politicas_recuperacion_ibfk_1_politicas_recuperacion: politicas_recuperacion.(id_actor) > usuarios.(id)
+Table recuperaciones_anuales {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_anual "int" [not null, note: 'NOT NULL; default=null; ']
+  id_politica "int" [not null, note: 'NOT NULL; default=null; ']
+  limite "date" [not null, note: 'NOT NULL; default=null; ']
+  nota "decimal(4,2)" [note: 'NULL; default=null; ']
+  propuesta "tinyint" [note: 'NULL; default=null; ']
+  estado "varchar(20)" [not null, note: 'NOT NULL; default=AUTORIZADA; ']
+  id_director "int" [not null, note: 'NOT NULL; default=null; ']
+  id_docente "int" [note: 'NULL; default=null; ']
+  motivo "varchar(500)" [not null, note: 'NOT NULL; default=null; ']
+  resolucion "varchar(500)" [note: 'NULL; default=null; ']
+  indexes {
+    (id_anual) [unique]
+    (id_director) [name: 'id_director']
+    (id_docente) [name: 'id_docente']
+    (id_politica) [name: 'id_politica']
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `recuperaciones_anuales` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_anual` int NOT NULL,
+  `id_politica` int NOT NULL,
+  `limite` date NOT NULL,
+  `nota` decimal(4,2) DEFAULT NULL,
+  `propuesta` tinyint DEFAULT NULL,
+  `estado` varchar(20) NOT NULL DEFAULT 'AUTORIZADA',
+  `id_director` int NOT NULL,
+  `id_docente` int DEFAULT NULL,
+  `motivo` varchar(500) NOT NULL,
+  `resolucion` varchar(500) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_anual` (`id_anual`),
+  KEY `id_politica` (`id_politica`),
+  KEY `id_director` (`id_director`),
+  KEY `id_docente` (`id_docente`),
+  CONSTRAINT `recuperaciones_anuales_ibfk_1` FOREIGN KEY (`id_anual`) REFERENCES `resultados_anuales` (`id`),
+  CONSTRAINT `recuperaciones_anuales_ibfk_2` FOREIGN KEY (`id_politica`) REFERENCES `politicas_recuperacion` (`id`),
+  CONSTRAINT `recuperaciones_anuales_ibfk_3` FOREIGN KEY (`id_director`) REFERENCES `usuarios` (`id`),
+  CONSTRAINT `recuperaciones_anuales_ibfk_4` FOREIGN KEY (`id_docente`) REFERENCES `usuarios` (`id`),
+  CONSTRAINT `recuperaciones_anuales_chk_1` CHECK (((`nota` is null) or (`nota` between 0 and 20))),
+  CONSTRAINT `recuperaciones_anuales_chk_2` CHECK (((`propuesta` is null) or (`propuesta` between 0 and 20))),
+  CONSTRAINT `recuperaciones_anuales_chk_3` CHECK ((`estado` in (_utf8mb4'AUTORIZADA',_utf8mb4'PRESENTADA',_utf8mb4'APROBADA',_utf8mb4'RECHAZADA',_utf8mb4'REVISION')))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref recuperaciones_anuales_ibfk_1_recuperaciones_anuales: recuperaciones_anuales.(id_anual) - resultados_anuales.(id)
+Ref recuperaciones_anuales_ibfk_2_recuperaciones_anuales: recuperaciones_anuales.(id_politica) > politicas_recuperacion.(id)
+Ref recuperaciones_anuales_ibfk_3_recuperaciones_anuales: recuperaciones_anuales.(id_director) > usuarios.(id)
+Ref recuperaciones_anuales_ibfk_4_recuperaciones_anuales: recuperaciones_anuales.(id_docente) > usuarios.(id)
+Table recuperaciones_historial {
+  id "bigint" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_recuperacion "int" [not null, note: 'NOT NULL; default=null; ']
+  nota "decimal(4,2)" [note: 'NULL; default=null; ']
+  propuesta "tinyint" [note: 'NULL; default=null; ']
+  estado "varchar(20)" [not null, note: 'NOT NULL; default=null; ']
+  limite "date" [not null, note: 'NOT NULL; default=null; ']
+  id_actor "int" [not null, note: 'NOT NULL; default=null; ']
+  motivo "varchar(500)" [not null, note: 'NOT NULL; default=null; ']
+  fecha "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  indexes {
+    (id_actor) [name: 'id_actor']
+    (id_recuperacion) [name: 'id_recuperacion']
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `recuperaciones_historial` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `id_recuperacion` int NOT NULL,
+  `nota` decimal(4,2) DEFAULT NULL,
+  `propuesta` tinyint DEFAULT NULL,
+  `estado` varchar(20) NOT NULL,
+  `limite` date NOT NULL,
+  `id_actor` int NOT NULL,
+  `motivo` varchar(500) NOT NULL,
+  `fecha` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  KEY `id_recuperacion` (`id_recuperacion`),
+  KEY `id_actor` (`id_actor`),
+  CONSTRAINT `recuperaciones_historial_ibfk_1` FOREIGN KEY (`id_recuperacion`) REFERENCES `recuperaciones_anuales` (`id`),
+  CONSTRAINT `recuperaciones_historial_ibfk_2` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref recuperaciones_historial_ibfk_1_recuperaciones_historial: recuperaciones_historial.(id_recuperacion) > recuperaciones_anuales.(id)
+Ref recuperaciones_historial_ibfk_2_recuperaciones_historial: recuperaciones_historial.(id_actor) > usuarios.(id)
+Table resultados_anuales {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_matricula "int" [not null, note: 'NOT NULL; default=null; ']
+  id_curso "int" [not null, note: 'NOT NULL; default=null; ']
+  promedio "decimal(4,2)" [not null, note: 'NOT NULL; default=null; ']
+  oficial_original "tinyint" [not null, note: 'NOT NULL; default=null; ']
+  definitiva "tinyint" [not null, note: 'NOT NULL; default=null; ']
+  revision "int" [not null, note: 'NOT NULL; default=1; ']
+  indexes {
+    (id_curso) [name: 'id_curso']
+    (id_matricula,id_curso) [unique]
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `resultados_anuales` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_matricula` int NOT NULL,
+  `id_curso` int NOT NULL,
+  `promedio` decimal(4,2) NOT NULL,
+  `oficial_original` tinyint NOT NULL,
+  `definitiva` tinyint NOT NULL,
+  `revision` int NOT NULL DEFAULT '1',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_matricula` (`id_matricula`,`id_curso`),
+  KEY `id_curso` (`id_curso`),
+  CONSTRAINT `resultados_anuales_ibfk_1` FOREIGN KEY (`id_matricula`) REFERENCES `matriculas` (`id`),
+  CONSTRAINT `resultados_anuales_ibfk_2` FOREIGN KEY (`id_curso`) REFERENCES `cursos` (`id`),
+  CONSTRAINT `resultados_anuales_chk_1` CHECK ((`oficial_original` between 0 and 20)),
+  CONSTRAINT `resultados_anuales_chk_2` CHECK ((`definitiva` between 0 and 20))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref resultados_anuales_ibfk_1_resultados_anuales: resultados_anuales.(id_matricula) > matriculas.(id)
+Ref resultados_anuales_ibfk_2_resultados_anuales: resultados_anuales.(id_curso) > cursos.(id)
+Table resultados_historial {
+  id "bigint" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_resultado "int" [not null, note: 'NOT NULL; default=null; ']
+  calculado "decimal(24,16)" [not null, note: 'NOT NULL; default=null; ']
+  visible "decimal(4,2)" [not null, note: 'NOT NULL; default=null; ']
+  oficial "tinyint" [not null, note: 'NOT NULL; default=null; ']
+  id_actor "int" [not null, note: 'NOT NULL; default=null; ']
+  motivo "varchar(500)" [not null, note: 'NOT NULL; default=null; ']
+  fecha "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  indexes {
+    (id_actor) [name: 'id_actor']
+    (id_resultado) [name: 'id_resultado']
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `resultados_historial` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `id_resultado` int NOT NULL,
+  `calculado` decimal(24,16) NOT NULL,
+  `visible` decimal(4,2) NOT NULL,
+  `oficial` tinyint NOT NULL,
+  `id_actor` int NOT NULL,
+  `motivo` varchar(500) NOT NULL,
+  `fecha` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  KEY `id_resultado` (`id_resultado`),
+  KEY `id_actor` (`id_actor`),
+  CONSTRAINT `resultados_historial_ibfk_1` FOREIGN KEY (`id_resultado`) REFERENCES `resultados_trimestrales` (`id`),
+  CONSTRAINT `resultados_historial_ibfk_2` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref resultados_historial_ibfk_1_resultados_historial: resultados_historial.(id_resultado) > resultados_trimestrales.(id)
+Ref resultados_historial_ibfk_2_resultados_historial: resultados_historial.(id_actor) > usuarios.(id)
+Table resultados_trimestrales {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_acta "int" [not null, note: 'NOT NULL; default=null; ']
+  id_matricula "int" [not null, note: 'NOT NULL; default=null; ']
+  promedio_calculado "decimal(24,16)" [not null, note: 'NOT NULL; default=null; ']
+  promedio_visible "decimal(4,2)" [not null, note: 'NOT NULL; default=null; ']
+  oficial "tinyint" [not null, note: 'NOT NULL; default=null; ']
+  revision "int" [not null, note: 'NOT NULL; default=1; ']
+  indexes {
+    (id_acta,id_matricula) [unique]
+    (id_matricula) [name: 'id_matricula']
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `resultados_trimestrales` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_acta` int NOT NULL,
+  `id_matricula` int NOT NULL,
+  `promedio_calculado` decimal(24,16) NOT NULL,
+  `promedio_visible` decimal(4,2) NOT NULL,
+  `oficial` tinyint NOT NULL,
+  `revision` int NOT NULL DEFAULT '1',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_acta` (`id_acta`,`id_matricula`),
+  KEY `id_matricula` (`id_matricula`),
+  CONSTRAINT `resultados_trimestrales_ibfk_1` FOREIGN KEY (`id_acta`) REFERENCES `actas` (`id`),
+  CONSTRAINT `resultados_trimestrales_ibfk_2` FOREIGN KEY (`id_matricula`) REFERENCES `matriculas` (`id`),
+  CONSTRAINT `resultados_trimestrales_chk_1` CHECK ((`oficial` between 0 and 20))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref resultados_trimestrales_ibfk_1_resultados_trimestrales: resultados_trimestrales.(id_acta) > actas.(id)
+Ref resultados_trimestrales_ibfk_2_resultados_trimestrales: resultados_trimestrales.(id_matricula) > matriculas.(id)
+Table revisiones_actas {
+  id_acta "int" [not null, note: 'NOT NULL; default=null; ']
+  pendiente "tinyint(1)" [not null, note: 'NOT NULL; default=1; ']
+  id_actor "int" [not null, note: 'NOT NULL; default=null; ']
+  motivo "varchar(500)" [not null, note: 'NOT NULL; default=null; ']
+  fecha "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  indexes {
+    (id_actor) [name: 'id_actor']
+    (id_acta) [pk]
+  }
+  Note: '''
+CREATE TABLE `revisiones_actas` (
+  `id_acta` int NOT NULL,
+  `pendiente` tinyint(1) NOT NULL DEFAULT '1',
+  `id_actor` int NOT NULL,
+  `motivo` varchar(500) NOT NULL,
+  `fecha` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id_acta`),
+  KEY `id_actor` (`id_actor`),
+  CONSTRAINT `revisiones_actas_ibfk_1` FOREIGN KEY (`id_acta`) REFERENCES `actas` (`id`),
+  CONSTRAINT `revisiones_actas_ibfk_2` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref revisiones_actas_ibfk_1_revisiones_actas: revisiones_actas.(id_acta) - actas.(id)
+Ref revisiones_actas_ibfk_2_revisiones_actas: revisiones_actas.(id_actor) > usuarios.(id)
+Table roles {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  codigo "varchar(20)" [not null, note: 'NOT NULL; default=null; ']
+  indexes {
+    (codigo) [unique]
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `roles` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `codigo` varchar(20) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `codigo` (`codigo`),
+  CONSTRAINT `ck_rol` CHECK ((`codigo` in (_utf8mb4'DIRECTOR',_utf8mb4'DOCENTE',_utf8mb4'ESTUDIANTE')))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Table rubricas {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  tareas "decimal(5,2)" [not null, note: 'NOT NULL; default=null; ']
+  practicas "decimal(5,2)" [not null, note: 'NOT NULL; default=null; ']
+  examenes "decimal(5,2)" [not null, note: 'NOT NULL; default=null; ']
+  fecha "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  id_actor "int" [note: 'NULL; default=null; ']
+  indexes {
+    (id_actor) [name: 'id_actor']
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `rubricas` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `tareas` decimal(5,2) NOT NULL,
+  `practicas` decimal(5,2) NOT NULL,
+  `examenes` decimal(5,2) NOT NULL,
+  `fecha` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `id_actor` int DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `id_actor` (`id_actor`),
+  CONSTRAINT `rubricas_ibfk_1` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`),
+  CONSTRAINT `rubricas_chk_1` CHECK (((`tareas` >= 0) and (`practicas` >= 0) and (`examenes` >= 0) and (((`tareas` + `practicas`) + `examenes`) = 100)))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref rubricas_ibfk_1_rubricas: rubricas.(id_actor) > usuarios.(id)
+Table schema_migrations {
+  version "int" [not null, note: 'NOT NULL; default=null; ']
+  checksum "char(64)" [not null, note: 'NOT NULL; default=null; ']
+  aplicada_en "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  indexes {
+    (version) [pk]
+  }
+  Note: '''
+CREATE TABLE `schema_migrations` (
+  `version` int NOT NULL,
+  `checksum` char(64) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `aplicada_en` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`version`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Table secciones {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_anio "int" [not null, note: 'NOT NULL; default=null; ']
+  id_grado "tinyint" [not null, note: 'NOT NULL; default=null; ']
+  id_aula "int" [not null, note: 'NOT NULL; default=null; ']
+  nombre "varchar(10)" [not null, note: 'NOT NULL; default=null; ']
+  capacidad "smallint" [not null, note: 'NOT NULL; default=null; ']
+  activo "tinyint(1)" [not null, note: 'NOT NULL; default=1; ']
+  indexes {
+    (id,id_anio) [unique]
+    (id_anio,id_grado,nombre) [unique]
+    (id_aula) [name: 'id_aula']
+    (id_grado) [name: 'id_grado']
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `secciones` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_anio` int NOT NULL,
+  `id_grado` tinyint NOT NULL,
+  `id_aula` int NOT NULL,
+  `nombre` varchar(10) NOT NULL,
+  `capacidad` smallint NOT NULL,
+  `activo` tinyint(1) NOT NULL DEFAULT '1',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_anio` (`id_anio`,`id_grado`,`nombre`),
+  UNIQUE KEY `id` (`id`,`id_anio`),
+  KEY `id_grado` (`id_grado`),
+  KEY `id_aula` (`id_aula`),
+  CONSTRAINT `secciones_ibfk_1` FOREIGN KEY (`id_anio`) REFERENCES `anios_escolares` (`id`),
+  CONSTRAINT `secciones_ibfk_2` FOREIGN KEY (`id_grado`) REFERENCES `grados` (`id`),
+  CONSTRAINT `secciones_ibfk_3` FOREIGN KEY (`id_aula`) REFERENCES `aulas` (`id`),
+  CONSTRAINT `secciones_chk_1` CHECK ((`capacidad` between 1 and 200))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref secciones_ibfk_1_secciones: secciones.(id_anio) > anios_escolares.(id)
+Ref secciones_ibfk_2_secciones: secciones.(id_grado) > grados.(id)
+Ref secciones_ibfk_3_secciones: secciones.(id_aula) > aulas.(id)
+Table sesiones_asistencia {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_horario "int" [not null, note: 'NOT NULL; default=null; ']
+  fecha "date" [not null, note: 'NOT NULL; default=null; ']
+  id_trimestre "int" [not null, note: 'NOT NULL; default=null; ']
+  indexes {
+    (id_horario,fecha) [unique]
+    (id_trimestre) [name: 'id_trimestre']
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `sesiones_asistencia` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_horario` int NOT NULL,
+  `fecha` date NOT NULL,
+  `id_trimestre` int NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_horario` (`id_horario`,`fecha`),
+  KEY `id_trimestre` (`id_trimestre`),
+  CONSTRAINT `sesiones_asistencia_ibfk_1` FOREIGN KEY (`id_horario`) REFERENCES `horarios_clase` (`id`),
+  CONSTRAINT `sesiones_asistencia_ibfk_2` FOREIGN KEY (`id_trimestre`) REFERENCES `trimestres` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref sesiones_asistencia_ibfk_1_sesiones_asistencia: sesiones_asistencia.(id_horario) > horarios_clase.(id)
+Ref sesiones_asistencia_ibfk_2_sesiones_asistencia: sesiones_asistencia.(id_trimestre) > trimestres.(id)
+Table solicitudes_academicas {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  tipo "varchar(12)" [not null, note: 'NOT NULL; default=null; ']
+  id_acta "int" [not null, note: 'NOT NULL; default=null; ']
+  id_nota "int" [note: 'NULL; default=null; ']
+  anterior "decimal(4,2)" [note: 'NULL; default=null; ']
+  propuesta "decimal(4,2)" [note: 'NULL; default=null; ']
+  motivo "varchar(500)" [not null, note: 'NOT NULL; default=null; ']
+  estado "varchar(15)" [not null, note: 'NOT NULL; default=PENDIENTE; ']
+  id_solicitante "int" [not null, note: 'NOT NULL; default=null; ']
+  id_resolutor "int" [note: 'NULL; default=null; ']
+  resolucion "varchar(500)" [note: 'NULL; default=null; ']
+  fecha "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  resuelta_en "timestamp(6)" [note: 'NULL; default=null; ']
+  cierre_pendiente "int" [note: 'NULL; default=null; STORED GENERATED']
+  nota_pendiente "int" [note: 'NULL; default=null; STORED GENERATED']
+  indexes {
+    (cierre_pendiente) [unique]
+    (id_acta) [name: 'id_acta']
+    (id_nota) [name: 'id_nota']
+    (id_resolutor) [name: 'id_resolutor']
+    (id_solicitante) [name: 'id_solicitante']
+    (nota_pendiente) [unique]
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `solicitudes_academicas` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `tipo` varchar(12) NOT NULL,
+  `id_acta` int NOT NULL,
+  `id_nota` int DEFAULT NULL,
+  `anterior` decimal(4,2) DEFAULT NULL,
+  `propuesta` decimal(4,2) DEFAULT NULL,
+  `motivo` varchar(500) NOT NULL,
+  `estado` varchar(15) NOT NULL DEFAULT 'PENDIENTE',
+  `id_solicitante` int NOT NULL,
+  `id_resolutor` int DEFAULT NULL,
+  `resolucion` varchar(500) DEFAULT NULL,
+  `fecha` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `resuelta_en` timestamp(6) NULL DEFAULT NULL,
+  `cierre_pendiente` int GENERATED ALWAYS AS (if(((`tipo` = _utf8mb4'CIERRE') and (`estado` = _utf8mb4'PENDIENTE')),`id_acta`,NULL)) STORED,
+  `nota_pendiente` int GENERATED ALWAYS AS (if(((`tipo` = _utf8mb4'CORRECCION') and (`estado` = _utf8mb4'PENDIENTE')),`id_nota`,NULL)) STORED,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `cierre_pendiente` (`cierre_pendiente`),
+  UNIQUE KEY `nota_pendiente` (`nota_pendiente`),
+  KEY `id_acta` (`id_acta`),
+  KEY `id_nota` (`id_nota`),
+  KEY `id_solicitante` (`id_solicitante`),
+  KEY `id_resolutor` (`id_resolutor`),
+  CONSTRAINT `solicitudes_academicas_ibfk_1` FOREIGN KEY (`id_acta`) REFERENCES `actas` (`id`),
+  CONSTRAINT `solicitudes_academicas_ibfk_2` FOREIGN KEY (`id_nota`) REFERENCES `notas_academicas` (`id`),
+  CONSTRAINT `solicitudes_academicas_ibfk_3` FOREIGN KEY (`id_solicitante`) REFERENCES `usuarios` (`id`),
+  CONSTRAINT `solicitudes_academicas_ibfk_4` FOREIGN KEY (`id_resolutor`) REFERENCES `usuarios` (`id`),
+  CONSTRAINT `solicitudes_academicas_chk_1` CHECK ((`tipo` in (_utf8mb4'CIERRE',_utf8mb4'CORRECCION'))),
+  CONSTRAINT `solicitudes_academicas_chk_2` CHECK ((`estado` in (_utf8mb4'PENDIENTE',_utf8mb4'APROBADA',_utf8mb4'RECHAZADA',_utf8mb4'RETIRADA'))),
+  CONSTRAINT `solicitudes_academicas_chk_3` CHECK (((`tipo` = _utf8mb4'CIERRE') or ((`id_nota` is not null) and (`anterior` between 0 and 20) and (`propuesta` between 0 and 20))))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref solicitudes_academicas_ibfk_1_solicitudes_academicas: solicitudes_academicas.(id_acta) > actas.(id)
+Ref solicitudes_academicas_ibfk_2_solicitudes_academicas: solicitudes_academicas.(id_nota) > notas_academicas.(id)
+Ref solicitudes_academicas_ibfk_3_solicitudes_academicas: solicitudes_academicas.(id_solicitante) > usuarios.(id)
+Ref solicitudes_academicas_ibfk_4_solicitudes_academicas: solicitudes_academicas.(id_resolutor) > usuarios.(id)
+Table trimestres {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_anio "int" [not null, note: 'NOT NULL; default=null; ']
+  numero "tinyint" [not null, note: 'NOT NULL; default=null; ']
+  inicio "date" [not null, note: 'NOT NULL; default=null; ']
+  fin "date" [not null, note: 'NOT NULL; default=null; ']
+  indexes {
+    (id_anio,numero) [unique]
+    (id) [pk]
+  }
+  Note: '''
+CREATE TABLE `trimestres` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_anio` int NOT NULL,
+  `numero` tinyint NOT NULL,
+  `inicio` date NOT NULL,
+  `fin` date NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id_anio` (`id_anio`,`numero`),
+  CONSTRAINT `trimestres_ibfk_1` FOREIGN KEY (`id_anio`) REFERENCES `anios_escolares` (`id`),
+  CONSTRAINT `trimestres_chk_1` CHECK ((`numero` between 1 and 3)),
+  CONSTRAINT `trimestres_chk_2` CHECK ((`inicio` <= `fin`))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref trimestres_ibfk_1_trimestres: trimestres.(id_anio) > anios_escolares.(id)
+Table tutorias {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_seccion "int" [not null, note: 'NOT NULL; default=null; ']
+  id_docente "int" [not null, note: 'NOT NULL; default=null; ']
+  inicio "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  fin "timestamp(6)" [note: 'NULL; default=null; ']
+  motivo "varchar(500)" [not null, note: 'NOT NULL; default=null; ']
+  seccion_vigente "int" [note: 'NULL; default=null; STORED GENERATED']
+  indexes {
+    (id_seccion) [name: 'id_seccion']
+    (id_docente,fin) [name: 'ix_tutor']
+    (id) [pk]
+    (seccion_vigente) [unique]
+  }
+  Note: '''
+CREATE TABLE `tutorias` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_seccion` int NOT NULL,
+  `id_docente` int NOT NULL,
+  `inicio` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `fin` timestamp(6) NULL DEFAULT NULL,
+  `motivo` varchar(500) NOT NULL,
+  `seccion_vigente` int GENERATED ALWAYS AS (if((`fin` is null),`id_seccion`,NULL)) STORED,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `seccion_vigente` (`seccion_vigente`),
+  KEY `id_seccion` (`id_seccion`),
+  KEY `ix_tutor` (`id_docente`,`fin`),
+  CONSTRAINT `tutorias_ibfk_1` FOREIGN KEY (`id_seccion`) REFERENCES `secciones` (`id`),
+  CONSTRAINT `tutorias_ibfk_2` FOREIGN KEY (`id_docente`) REFERENCES `docentes` (`id`),
+  CONSTRAINT `tutorias_chk_1` CHECK (((`fin` is null) or (`fin` >= `inicio`)))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref tutorias_ibfk_1_tutorias: tutorias.(id_seccion) > secciones.(id)
+Ref tutorias_ibfk_2_tutorias: tutorias.(id_docente) > docentes.(id)
+Table usuarios {
+  id "int" [not null, note: 'NOT NULL; default=null; auto_increment']
+  id_persona "int" [note: 'NULL; default=null; ']
+  id_rol "int" [not null, note: 'NOT NULL; default=null; ']
+  usuario "varchar(40)" [not null, note: 'NOT NULL; default=null; ']
+  credencial_hash "varchar(255)" [not null, note: 'NOT NULL; default=null; ']
+  debe_cambiar_clave "tinyint(1)" [not null, note: 'NOT NULL; default=1; ']
+  activo "tinyint(1)" [not null, note: 'NOT NULL; default=1; ']
+  auth_version "int" [not null, note: 'NOT NULL; default=0; ']
+  creado_en "timestamp(6)" [not null, note: 'NOT NULL; default=CURRENT_TIMESTAMP(6); DEFAULT_GENERATED']
+  indexes {
+    (id_persona) [unique]
+    (id_rol) [name: 'id_rol']
+    (id) [pk]
+    (usuario) [unique]
+  }
+  Note: '''
+CREATE TABLE `usuarios` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_persona` int DEFAULT NULL,
+  `id_rol` int NOT NULL,
+  `usuario` varchar(40) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `credencial_hash` varchar(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `debe_cambiar_clave` tinyint(1) NOT NULL DEFAULT '1',
+  `activo` tinyint(1) NOT NULL DEFAULT '1',
+  `auth_version` int NOT NULL DEFAULT '0',
+  `creado_en` timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `usuario` (`usuario`),
+  UNIQUE KEY `id_persona` (`id_persona`),
+  KEY `id_rol` (`id_rol`),
+  CONSTRAINT `usuarios_ibfk_1` FOREIGN KEY (`id_persona`) REFERENCES `personas` (`id`),
+  CONSTRAINT `usuarios_ibfk_2` FOREIGN KEY (`id_rol`) REFERENCES `roles` (`id`),
+  CONSTRAINT `ck_auth_version` CHECK ((`auth_version` >= 0))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+'''
+}
+Ref usuarios_ibfk_1_usuarios: usuarios.(id_persona) - personas.(id)
+Ref usuarios_ibfk_2_usuarios: usuarios.(id_rol) > roles.(id)
