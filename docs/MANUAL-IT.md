@@ -36,3 +36,7 @@ La Fase 05 **no ejecutó ese restablecimiento sobre director1**. El procedimient
 Consulta paginada de actor, fecha, acción, entidad/cuenta afectada, cambios y motivo. Solo lectura, sin edición del historial. Los identificadores derivados de intentos de autenticación se omiten de la vista; no se muestran hashes de credenciales. Los cambios de usuario/estado detallan valores anteriores/nuevos; los cambios personales registran campos modificados, no secretos ni copias indiscriminadas de datos personales.
 
 No incluir contraseñas en motivos o campos de texto. No capturar formularios de contraseña en una exposición. Todas las rutas siguen restringidas a localhost y nunca se habilitaron en un túnel público.
+
+## Corrección BUG-IT-001
+
+El ingreso y el cambio de clave IT utilizan la URL canónica /institucional/it/panel. Los formularios tienen destinos POST explícitos. Si conservabas una página 405 anterior, abre de nuevo el login; no reutilices su formulario viejo. Ver docs/incidentes/BUG-IT-001.md para causa y pruebas.

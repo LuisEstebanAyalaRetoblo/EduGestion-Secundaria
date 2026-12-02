@@ -103,11 +103,16 @@
 
     <target name="portal-classes" depends="identity-classes" description="Compila escenario TEST y pruebas del portal sin ejecutarlos.">
         <mkdir dir=".dev-build/identity-test"/>
-        <javac srcdir="scripts/java:tests/java" destdir=".dev-build/identity-test" includes="Institucional/EscenarioInstitucional.java,Institucional/PortalIntegrationTest.java,Institucional/EstabilizacionIntegrationTest.java,Institucional/EntregaReadOnlyTest.java,Institucional/ITIntegrationTest.java,Institucional/ExportadorEtiquetasTest.java,Institucional/CoreIntegrationTest.java,Institucional/ExportarEsquema.java,Institucional/MigrarLocal.java,Institucional/BootstrapIT.java" source="1.8" target="1.8" encoding="UTF-8" includeantruntime="false" fork="true" executable="${javac.path}"><classpath><pathelement location=".dev-build/identity-classes"/><pathelement location="${pdf.jar}"/></classpath></javac>
+        <javac srcdir="scripts/java:tests/java" destdir=".dev-build/identity-test" includes="Institucional/EscenarioInstitucional.java,Institucional/PortalIntegrationTest.java,Institucional/EstabilizacionIntegrationTest.java,Institucional/EntregaReadOnlyTest.java,Institucional/ITIntegrationTest.java,Institucional/BugIT001BrowserTest.java,Institucional/ExportadorEtiquetasTest.java,Institucional/CoreIntegrationTest.java,Institucional/ExportarEsquema.java,Institucional/MigrarLocal.java,Institucional/BootstrapIT.java" source="1.8" target="1.8" encoding="UTF-8" includeantruntime="false" fork="true" executable="${javac.path}"><classpath><pathelement location=".dev-build/identity-classes"/><pathelement location="${pdf.jar}"/></classpath></javac>
     </target>
     <property name="estabilizacion.modo" value="--continuar"/>
     <target name="exportaciones-etiquetas-test" depends="portal-classes" description="Etiquetas definitivas/provisionales CSV/PDF sin MySQL.">
         <java classname="Institucional.ExportadorEtiquetasTest" fork="true" failonerror="true" jvm="${jdk.home}/bin/java"><jvmarg value="-Djava.awt.headless=true"/><classpath><pathelement location=".dev-build/identity-classes"/><pathelement location=".dev-build/identity-test"/><pathelement location="${pdf.jar}"/></classpath></java>
+    </target>
+    <property name="bug.it001.mode" value="verify"/>
+    <target name="bug-it-001-browser" depends="portal-classes" description="Chrome real: QA nuevo en TEST e institucional; requiere confirmación explícita.">
+        <fail message="Este target crea cuentas QA en ambos entornos y las inactiva. Revisar y pasar -Dbug.it001.qa.confirm=true."><condition><not><equals arg1="${bug.it001.qa.confirm}" arg2="true"/></not></condition></fail>
+        <java classname="Institucional.BugIT001BrowserTest" fork="true" failonerror="true" jvm="${jdk.home}/bin/java"><classpath><pathelement location=".dev-build/identity-classes"/><pathelement location=".dev-build/identity-test"/><pathelement location="${mysql.connector.jar}"/></classpath><arg value="${bug.it001.mode}"/></java>
     </target>
     <target name="it-integration" depends="portal-classes" description="QA IT con cuentas efímeras exclusivamente TEST; conserva cuentas previas.">
         <java classname="Institucional.ITIntegrationTest" fork="true" failonerror="true" jvm="${jdk.home}/bin/java"><classpath><pathelement location=".dev-build/identity-classes"/><pathelement location=".dev-build/identity-test"/><pathelement location="${mysql.connector.jar}"/></classpath><sysproperty key="edugestion.config" value="${user.home}/.config/edugestion/database-test.properties"/></java>

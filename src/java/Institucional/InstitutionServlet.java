@@ -15,8 +15,8 @@ public class InstitutionServlet extends HttpServlet {
     @Override protected void doGet(HttpServletRequest req,HttpServletResponse res)throws ServletException,IOException {
         String page=req.getPathInfo().substring(1);Cuenta cuenta=(Cuenta)req.getAttribute("cuenta");
         try{
-            if("panel".equals(page)){req.getRequestDispatcher("IT".equals(cuenta.getRol())?"/institucional/it/panel":"/institucional/portal/panel").forward(req,res);return;}
-            if("login".equals(page) && cuenta!=null){res.sendRedirect(req.getContextPath()+"/institucional/panel");return;}
+            if("panel".equals(page)){if("IT".equals(cuenta.getRol())){res.sendRedirect(req.getContextPath()+panel(cuenta));return;}req.getRequestDispatcher("/institucional/portal/panel").forward(req,res);return;}
+            if("login".equals(page) && cuenta!=null){res.sendRedirect(req.getContextPath()+panel(cuenta));return;}
             if("estudiantes".equals(page) || "docentes".equals(page))req.setAttribute("registros",service.listar(cuenta.getId(),"docentes".equals(page)?"DOCENTE":"ESTUDIANTE"));
             if("panel".equals(page) && "DIRECTOR".equals(cuenta.getRol())){
                 Map<String,Object> data=new AcademicoService().consultar(cuenta.getId());req.setAttribute("academia",data);
@@ -33,7 +33,7 @@ public class InstitutionServlet extends HttpServlet {
             if("login".equals(page)){
                 String p=req.getParameter("password");if(p==null || p.length()>128)throw new CoreService.AccesoDenegado();
                 char[] password=p.toCharArray();Cuenta nueva;try{nueva=service.autenticar(req.getParameter("usuario"),password);}finally{Arrays.fill(password,'\0');}
-                authenticated(req,res,nueva);res.sendRedirect(req.getContextPath()+"/institucional/"+(nueva.isCambio()?"clave":"panel"));return;
+                authenticated(req,res,nueva);res.sendRedirect(req.getContextPath()+(nueva.isCambio()?"/institucional/clave":panel(nueva)));return;
             }
             if("salir".equals(page)){
                 try{service.salir(cuenta.getId());}finally{req.getSession().invalidate();InstitutionFilter.cookie(req,res,"",true);}
@@ -43,7 +43,7 @@ public class InstitutionServlet extends HttpServlet {
                 String actual=req.getParameter("actual"),nueva=req.getParameter("nueva"),confirmar=req.getParameter("confirmar");
                 if(actual==null || actual.length()>128 || nueva==null || !nueva.equals(confirmar))throw new IllegalArgumentException("Revisa las contraseñas y su confirmación.");
                 char[] old=actual.toCharArray();Cuenta updated;try{updated=service.cambiarClave(cuenta.getId(),old,nueva);}finally{Arrays.fill(old,'\0');}
-                authenticated(req,res,updated);res.sendRedirect(req.getContextPath()+"/institucional/panel");return;
+                authenticated(req,res,updated);res.sendRedirect(req.getContextPath()+panel(updated));return;
             }
             if("estudiantes".equals(page) || "docentes".equals(page)){
                 Map<String,String> values=new HashMap<>();
@@ -65,6 +65,8 @@ public class InstitutionServlet extends HttpServlet {
         catch(SecurityException e){res.sendError(403);}
         catch(SQLException e){diagnostico(e);unavailable(res);}
     }
+    /** URL canónica por rol; evita formularios sobre un alias reenviado internamente. */
+    private String panel(Cuenta cuenta){return "IT".equals(cuenta.getRol())?"/institucional/it/panel":"/institucional/panel";}
     private void authenticated(HttpServletRequest req,HttpServletResponse res,Cuenta cuenta){
         req.changeSessionId();HttpSession session=req.getSession();session.setAttribute("cuentaReal",cuenta);session.setAttribute("csrfReal",Passwords.temporal());InstitutionFilter.cookie(req,res,session.getId(),false);
     }
