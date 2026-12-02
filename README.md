@@ -15,7 +15,7 @@ El módulo institucional privado permite:
 - Asignar responsables docentes y tutores, conservar reemplazos y consultar carga vigente.
 - Auditar las operaciones confirmadas dentro de sus transacciones.
 
-La Fase 01 contiene 22 tablas (V001/V002); V003 añade 18 de operaciones, para un total de **40 tablas**. La propuesta previa de 37 tablas sigue siendo un antecedente, no una implementación automática.
+La Fase 01 contiene 22 tablas (V001/V002); V003 añade 18 de operaciones, para un total de **40 tablas**; V004 añade cuatro tablas de portal y comunicados, alcanzando **44 tablas**. La propuesta previa de 37 tablas sigue siendo un antecedente, no una implementación automática.
 
 La demo conserva once pantallas con datos ficticios y sin persistencia. Nunca utiliza los registros institucionales.
 
@@ -99,6 +99,17 @@ Despliegue, con listeners ya restringidos a 127.0.0.1:
 
 `--upload=true` evita depender del acceso del proceso GlassFish a Documents en macOS. No desactivar protecciones del sistema. No hay inicio automático configurado; el acceso público requiere un mecanismo separado aprobado. El proceso cloudflared ajeno a este proyecto no se modifica.
 
+## Portal institucional — Fase 03
+
+Paneles reales por rol, configuración institucional, comunicados versionados y segmentados con lecturas individuales, 25 reportes (HTML/CSV/PDF/impresión) y boletas propias. El estudiante solo recibe notas publicadas. Los documentos distinguen resultados oficiales/provisionales y no son certificados del MINEDU.
+
+OpenPDF 1.3.43 externo para Java 8: `~/tools/edugestion/pdf/openpdf/1.3.43/openpdf-1.3.43.jar` (`EDUGESTION_PDF_JAR` o `-Dpdf.jar`). Ant verifica SHA-256; no requiere Maven. Procedencia/licencias y límites en [docs/FASE03.md](docs/FASE03.md).
+
+- Acceso real: http://127.0.0.1:8080/WebEducativa/institucional/login
+- Acceso TEST: http://127.0.0.1:8080/WebEducativaTest/institucional/login
+- Escenario ficticio idempotente: `/bin/bash scripts/escenario-test.sh`; contraseñas ocultas en terminal, nunca en Git.
+- QA: targets `portal-classes` y `portal-integration`; este último escribe exclusivamente en educagestion_test.
+
 ## Documentación y alcance pendiente
 
 - [Fase 01: modelo, reglas, pruebas, respaldos y rutas](docs/FASE01.md).
@@ -106,7 +117,7 @@ Despliegue, con listeners ya restringidos a 127.0.0.1:
 - [Registro histórico de pruebas](docs/PRUEBAS_IDENTIDAD.md).
 - [Alcance exclusivo de la demo](docs/DEMO.md).
 
-Pendientes para Fase 03: comunicados, reportes exportables y paneles consolidados avanzados. La anulación de evaluaciones, reapertura extraordinaria y publicación institucional segura tampoco se presentan como implementadas. Registrar un docente no crea horarios ficticios.
+[Fase 03: modelo, permisos, paneles, comunicados, reportes, respaldo, QA y acceso TEST](docs/FASE03.md). Pendientes: cierre global de año para boleta definitiva, anulación de evaluaciones, reapertura extraordinaria y publicación institucional segura. Estas funciones no se presentan como implementadas. Registrar un docente no crea horarios ficticios.
 
 El informe académico original se conserva intacto. V002/V003 desarrollan su alcance académico y preserva las mejoras posteriores: separación persona/cuenta, PBKDF2, historial y auditoría. No sustituye los diagramas originales.
 
