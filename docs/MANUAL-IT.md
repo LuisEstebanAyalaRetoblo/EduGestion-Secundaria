@@ -16,7 +16,7 @@ Dashboard: usuarios totales, activos, inactivos y bloqueados temporalmente. Bloq
 - Crear Docente/Estudiante: completar persona/documento/país/nacimiento y datos exigidos por su ficha. Reutiliza el alta compartida de CoreService/IdentityDao para mantener persona, usuario y perfil, sin matrícula ni asignación automática. Debe cambiar su contraseña inicial al ingresar.
 - Seleccionar cuenta para cambiar usuario, actualizar datos de una persona existente, activar/desactivar, bloquear/desbloquear, revocar sesiones o restablecer contraseña. Motivo de 5–500 caracteres obligatorio.
 - Usuarios: 3–40 caracteres ASCII, letras/números/@/./_ /+/-; comparación insensible a mayúsculas. Referencias por ID, no por nombre. Un cambio revoca sesiones; si había bloqueo se conserva en el nuevo nombre. Para modificar tu propio usuario, confirmar contraseña actual; después volver a ingresar con el nuevo usuario.
-- No hay cambio de rol ni eliminación física. Para separar responsabilidades crear otra cuenta con aprobación, sin reconvertir fichas ni destruir historial.
+- No hay cambio de rol. La eliminación física solo está disponible para cuentas sin dependencias históricas protegidas, con confirmación exacta del usuario y motivo; no permite autoeliminación ni dejar sin IT activo. Con historial, usar desactivación. Para separar responsabilidades crear otra cuenta con aprobación, sin reconvertir fichas ni destruir historial.
 - Bloquear usa el mecanismo existente de **15 minutos**, no un bloqueo permanente. Revoca sesiones; desbloquear limpia intentos y revoca sesiones igualmente. Desactivar es una restricción persistente, separada del bloqueo temporal. No se permite auto-bloqueo ni auto-desactivación.
 - Debe permanecer al menos un IT activo; las operaciones se serializan con el mutex operativo existente. Se prohíbe auto-desactivarse incluso cuando haya otros IT.
 - La cuenta IT personal cambia su contraseña desde «Mi contraseña», validando la actual. No se restablece a sí misma desde el formulario administrativo. Las cuentas administrativas sin persona no tienen datos documentales ficticios para editar.
@@ -44,3 +44,7 @@ El ingreso y el cambio de clave IT utilizan la URL canónica /institucional/it/p
 ## Navegación de contraseña — BUG-IT-002
 
 Durante un cambio voluntario se conserva el menú IT (panel, usuarios, auditoría y contraseña), sin opciones académicas. Durante el cambio obligatorio solo se permite actualizar la contraseña o cerrar sesión; no se muestran accesos a módulos. El mismo componente compartido conserva los menús autorizados de Director, Docente y Estudiante. Backend y CSRF permanecen sin cambios.
+
+## Fase 06
+
+Administrar → Eliminar permanentemente exige escribir exactamente el usuario y el motivo. Se conservan eventos de auditoría; referencias históricas bloquean la operación. No equivale a la limpieza masiva, que sigue pendiente de autorización separada. Paginación conserva filtros/búsquedas; indicadores adaptables. Ver FASE06.md.

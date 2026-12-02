@@ -1,0 +1,18 @@
+# Fase 06 — Panel IT
+
+- Eliminación permanente individual: confirmación exacta de usuario, motivo, IT, transacción y auditoría. Prohíbe autoeliminación/último IT activo. Examina FK reales; cualquier historial protegido impide borrar y ofrece desactivación. Fichas sin historial se eliminan con la cuenta; persona solo si queda sin referencias. No se elimina auditoría.
+- Indicadores IT en cuatro columnas de escritorio, adaptables a móvil; estilos limitados a it.css. Paginación Primera/Anterior/Siguiente/Última mediante POST, conservando búsqueda/filtros de sesión. Destinos/CSRF explícitos.
+- Una compilación y un despliegue, exclusivamente WebEducativa. TEST/DEMO no se actualizaron; no se tocaron procesos/configuración del proxy/túnel.
+- Respaldo de 48 tablas restaurado y verificado. En la copia temporal se verificaron eliminación sin historial, confirmación incorrecta, autoeliminación y bloqueo por historial; rollback de los casos y cero QA nuevas en institucional.
+- Chrome puntual: CSS real de indicadores en DOM aislado (4 columnas a 1280, 1 a 390) y redirección del panel sin sesión. No se repitió login/operaciones autenticadas de suites anteriores; no se declara recorrido autenticado completo de eliminación en producción.
+- DELETE de la cuenta técnica fue inicialmente rechazado por revisión automática. Tras aprobación explícita se concedió solo sobre usuarios/docentes/estudiantes/personas/auth_intentos; auditoría e historial sin DELETE. No hay cambios de esquema.
+
+## Limpieza masiva NO ejecutada
+
+Archivos privados en `~/tools/edugestion/backups/fase06-20261202-162034/`: respaldo/restauración verificada, resumen-limpieza.json y limpieza-pendiente.sql. No versionar esos archivos porque incluyen información privada/identificador del titular.
+
+Propuesta: eliminar 24 de 25 usuarios (incluye director1), 11 personas, seis fichas docentes, cinco estudiantes, 26 entradas de intentos y 138 de 150 eventos de auditoría. No se asume que todas las personas sean ficticias: requiere revisión y autorización explícita. Matrículas, notas, asistencias y otros datos académicos actualmente tienen cero registros según resumen.
+
+Conserva IT autorizado y su contraseña, cuatro roles, seis migraciones, cinco grados, institución, rúbrica y configuración operativa esenciales. El script ordena por FK, tiene guardia de IT activo y termina en ROLLBACK. Su alcance incluye borrar historial/auditoría ajena y por ello **no equivale a la eliminación individual protegida**. No debe ejecutarse sin aprobación específica y revisión del respaldo. No se deshabilitan FK.
+
+Estado: funcionalidad institucional desplegada; limpieza pendiente de autorización. Usuarios/datos institucionales no eliminados. Sin push.

@@ -18,5 +18,6 @@ IT es superior en identidad/seguridad; no implica herencia de funciones académi
 | Comunicados | No en este módulo | Emitir/gestionar | Leer destinatarios | Leer destinatarios |
 | Cambiar contraseña personal validando actual | Sí | Sí | Sí | Sí |
 | Cambiar rol / borrar cuentas con historial | No | No | No | No |
+| Eliminar cuenta sin historial protegido, confirmación y motivo | Sí, excepto propia/último IT activo | No | No | No |
 
 IT no puede desactivarse ni bloquearse a sí mismo; nunca se deja sin IT activo. No se duplica autenticación. La cuenta técnica de JDBC es compartida por la aplicación: los permisos funcionales por persona se aplican en Java; no se conceden credenciales de MySQL a usuarios finales.
