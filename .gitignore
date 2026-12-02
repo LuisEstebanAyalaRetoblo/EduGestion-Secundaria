@@ -68,3 +68,10 @@ Desktop.ini
 /config/database.properties
 *.private.properties
 *.jceks
+
+# Volcados de memoria y temporales de herramientas
+*.hprof
+core
+core.*
+__pycache__/
+*.pyc

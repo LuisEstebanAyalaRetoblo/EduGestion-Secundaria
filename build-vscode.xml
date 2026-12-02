@@ -103,7 +103,14 @@
 
     <target name="portal-classes" depends="identity-classes" description="Compila escenario TEST y pruebas del portal sin ejecutarlos.">
         <mkdir dir=".dev-build/identity-test"/>
-        <javac srcdir="scripts/java:tests/java" destdir=".dev-build/identity-test" includes="Institucional/EscenarioInstitucional.java,Institucional/PortalIntegrationTest.java,Institucional/CoreIntegrationTest.java" source="1.8" target="1.8" encoding="UTF-8" includeantruntime="false" fork="true" executable="${javac.path}"><classpath><pathelement location=".dev-build/identity-classes"/><pathelement location="${pdf.jar}"/></classpath></javac>
+        <javac srcdir="scripts/java:tests/java" destdir=".dev-build/identity-test" includes="Institucional/EscenarioInstitucional.java,Institucional/PortalIntegrationTest.java,Institucional/EstabilizacionIntegrationTest.java,Institucional/EntregaReadOnlyTest.java,Institucional/ExportadorEtiquetasTest.java,Institucional/CoreIntegrationTest.java,Institucional/ExportarEsquema.java,Institucional/MigrarLocal.java" source="1.8" target="1.8" encoding="UTF-8" includeantruntime="false" fork="true" executable="${javac.path}"><classpath><pathelement location=".dev-build/identity-classes"/><pathelement location="${pdf.jar}"/></classpath></javac>
+    </target>
+    <property name="estabilizacion.modo" value="--continuar"/>
+    <target name="exportaciones-etiquetas-test" depends="portal-classes" description="Etiquetas definitivas/provisionales CSV/PDF sin MySQL.">
+        <java classname="Institucional.ExportadorEtiquetasTest" fork="true" failonerror="true" jvm="${jdk.home}/bin/java"><jvmarg value="-Djava.awt.headless=true"/><classpath><pathelement location=".dev-build/identity-classes"/><pathelement location=".dev-build/identity-test"/><pathelement location="${pdf.jar}"/></classpath></java>
+    </target>
+    <target name="estabilizacion-integration" depends="portal-classes" description="Pruebas V1 sobre DEMOF03 existente, sin crear cuentas.">
+        <java classname="Institucional.EstabilizacionIntegrationTest" fork="true" failonerror="true" jvm="${jdk.home}/bin/java"><classpath><pathelement location=".dev-build/identity-classes"/><pathelement location=".dev-build/identity-test"/><pathelement location="${mysql.connector.jar}"/></classpath><sysproperty key="edugestion.config" value="${user.home}/.config/edugestion/database-test.properties"/><arg value="${estabilizacion.modo}"/></java>
     </target>
     <target name="portal-integration" depends="portal-classes" description="Pruebas integradas Fase03; solo educagestion_test.">
         <java classname="Institucional.PortalIntegrationTest" fork="true" failonerror="true" jvm="${jdk.home}/bin/java"><classpath><pathelement location=".dev-build/identity-classes"/><pathelement location=".dev-build/identity-test"/><pathelement location="${mysql.connector.jar}"/><pathelement location="${pdf.jar}"/></classpath><sysproperty key="edugestion.config" value="${user.home}/.config/edugestion/database-test.properties"/></java>

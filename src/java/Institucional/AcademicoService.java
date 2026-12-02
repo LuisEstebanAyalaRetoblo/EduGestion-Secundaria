@@ -21,7 +21,7 @@ public final class AcademicoService {
         if(op==null)throw new IllegalArgumentException("Falta la operación académica.");
         v=new HashMap<>(v);
         try(Connection c=Database.open()){c.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);c.setAutoCommit(false);try{
-            director(c,actor);if(operaciones(c))dao.one(c,"SELECT id FROM configuracion_operativa WHERE id=1 FOR UPDATE");int id;
+            director(c,actor);if(operaciones(c))dao.one(c,"SELECT id FROM configuracion_operativa WHERE id=1 FOR UPDATE");int id;EstabilizacionService.validarEscritura(c,op,v);
             switch(op){
             case "anio":id=anio(c,v);break;
             case "aula":id=aula(c,v);break;
@@ -33,6 +33,7 @@ public final class AcademicoService {
             case "vincular":id=vincular(c,v);break;
             case "matricular":id=matricular(c,actor,v);break;
             case "trasladar":id=trasladar(c,actor,v);break;
+            case "reingresar":id=reingresar(c,actor,v);break;
             case "retirar":id=retirar(c,v);break;
             case "principal":id=principal(c,v);break;
             case "asignar":id=asignar(c,v,false);break;
@@ -118,6 +119,9 @@ public final class AcademicoService {
         Integer authorization=cupo(c,actor,n(m,"id_estudiante"),s,v);
         dao.update(c,"UPDATE historial_secciones SET fin=CURRENT_TIMESTAMP(6) WHERE id=? AND fin IS NULL",n(old,"id"));
         dao.insert(c,"INSERT INTO historial_secciones(id_matricula,id_anio,id_seccion,motivo,id_actor,id_autorizacion_cupo) VALUES(?,?,?,?,?,?)",id,n(m,"id_anio"),dest,reason,actor,authorization);return id;
+    }
+    private int reingresar(Connection c,int actor,Map<String,String> v)throws SQLException{
+        int id=id(v,"id_matricula"),sec=id(v,"id_seccion"),guardian=id(v,"id_apoderado");String reason=motivo(v);Map<String,Object> m=dao.one(c,"SELECT * FROM matriculas WHERE id=? AND estado='RETIRADA' FOR UPDATE",id);Map<String,Object> section=section(c,sec);if(n(m,"id_anio")!=n(section,"id_anio"))throw new IllegalArgumentException("El reingreso debe conservar el mismo año escolar.");congelada(c,sec);student(c,n(m,"id_estudiante"));guardian(c,n(m,"id_estudiante"),guardian);Integer authorization=cupo(c,actor,n(m,"id_estudiante"),section,v);dao.update(c,"UPDATE matriculas SET estado='ACTIVA',motivo_estado=?,id_apoderado_principal=? WHERE id=?",reason,guardian,id);dao.insert(c,"INSERT INTO historial_secciones(id_matricula,id_anio,id_seccion,motivo,id_actor,id_autorizacion_cupo) VALUES(?,?,?,?,?,?)",id,n(m,"id_anio"),sec,reason,actor,authorization);dao.insert(c,"INSERT INTO eventos_academicos(id_anio,id_matricula,accion,id_actor,motivo) VALUES(?,?,'REINGRESAR',?,?)",n(m,"id_anio"),id,actor,reason);return id;
     }
     private int retirar(Connection c,Map<String,String> v)throws SQLException{
         int id=id(v,"id_matricula");dao.one(c,"SELECT id FROM matriculas WHERE id=? AND estado='ACTIVA' FOR UPDATE",id);for(Map<String,Object> h:dao.rows(c,"SELECT id_seccion FROM historial_secciones WHERE id_matricula=? AND fin IS NULL",id))congelada(c,n(h,"id_seccion"));

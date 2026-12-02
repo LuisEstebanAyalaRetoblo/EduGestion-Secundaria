@@ -3,5 +3,6 @@
 # Alternativa predeterminada: variables JAVA8_HOME y GLASSFISH_HOME.
 # jdk.home=C:/ruta/al/jdk8
 # glassfish.home=C:/ruta/a/glassfish-4.1.1/glassfish
-# mysql.connector.jar=lib/mysql-connector-java-5.1.16-bin.jar
+# mysql.connector.jar=C:/tools/edugestion/mysql-connector-j-26.10.0.jar
+# pdf.jar=C:/tools/edugestion/openpdf-1.3.43.jar
 # No colocar contraseñas: la aplicación NO lee este archivo.
