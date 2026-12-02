@@ -16,3 +16,9 @@ Propuesta: eliminar 24 de 25 usuarios (incluye director1), 11 personas, seis fic
 Conserva IT autorizado y su contraseña, cuatro roles, seis migraciones, cinco grados, institución, rúbrica y configuración operativa esenciales. El script ordena por FK, tiene guardia de IT activo y termina en ROLLBACK. Su alcance incluye borrar historial/auditoría ajena y por ello **no equivale a la eliminación individual protegida**. No debe ejecutarse sin aprobación específica y revisión del respaldo. No se deshabilitan FK.
 
 Estado: funcionalidad institucional desplegada; limpieza pendiente de autorización. Usuarios/datos institucionales no eliminados. Sin push.
+
+## Ampliación: separación del proxy externo
+
+Se implementó la clasificación autenticada de proxy y exclusión IT de autenticación/sesiones públicas, sin cambiar permisos de los tres roles académicos. Token privado externo, sin valor en repositorio; CoreService mantiene una única autenticación. Sesiones ligadas al canal y revalidación del rol en cada petición. Pruebas específicas de clasificación/sesión, ocho casos de autenticación con JDBC simulado y HTTP negativo real, sin datos institucionales nuevos.
+
+Compilación/despliegue institucional adicional autorizado tras la entrega original. Sin túnel, cambios TEST/DEMO ni ejecución de limpieza. Coordinación y pendientes de integración para Codex 2 en infra/publicacion-institucional/INFORME.md. El proxy debe inyectar la marca antes de retirar sus bloqueos actuales; Java aislado no prueba integración externa.

@@ -9,10 +9,13 @@ import java.util.*;
 public final class CoreService {
     private final IdentityDao dao=new IdentityDao();
     private final AuditDao audit;
+    interface Conexiones{Connection abrir()throws SQLException;}
+    private final Conexiones conexiones;
     private static final String DUMMY=Passwords.hash(Passwords.temporal().toCharArray());
     public CoreService(){this(new AuditDao());}
     /** Inyección explícita para verificar rollback ante fallas de auditoría, sin flags remotos. */
-    public CoreService(AuditDao audit){this.audit=Objects.requireNonNull(audit);}
+    public CoreService(AuditDao audit){this(audit,Database::open);}
+    CoreService(AuditDao audit,Conexiones conexiones){this.audit=Objects.requireNonNull(audit);this.conexiones=conexiones;}
     /** Credenciales efímeras: no se almacenan en sesión ni en auditoría. */
     public static final class Credenciales {
         private final String usuario,temporal;
@@ -27,11 +30,13 @@ public final class CoreService {
         public AccesoDenegado(){super("No fue posible iniciar sesión. Revisa los datos o inténtalo más tarde.");}
     }
     /** Autentica con límite persistido de cinco fallos por nombre normalizado en 15 minutos. */
-    public Cuenta autenticar(String nombre,char[] password)throws SQLException {
+    public Cuenta autenticar(String nombre,char[] password)throws SQLException {return autenticar(nombre,password,false);}
+    /** Política de canal validada por el filtro; rechazo antes de éxito o sesión. */
+    public Cuenta autenticar(String nombre,char[] password,boolean publico)throws SQLException {
         String normal=nombre==null?"":nombre.trim().toLowerCase(Locale.ROOT);
         if(normal.length()>40 || password.length>128)throw new AccesoDenegado();
         String clave=digest(normal);
-        try(Connection c=Database.open()) {
+        try(Connection c=conexiones.abrir()) {
             c.setAutoCommit(false);
             try {
                 try(PreparedStatement p=c.prepareStatement("INSERT INTO auth_intentos(clave) VALUES(?) ON DUPLICATE KEY UPDATE clave=clave")){p.setString(1,clave);p.executeUpdate();}
@@ -41,7 +46,7 @@ public final class CoreService {
                 if(expirado)fallos=0;
                 int id=dao.buscarUsuario(c,normal);Cuenta cuenta=id==0?null:dao.cuenta(c,id,true);
                 boolean valida=Passwords.verify(password,cuenta==null?DUMMY:dao.hash(c,id));
-                if(!valida || cuenta==null){
+                if(!valida || cuenta==null || !OrigenSolicitud.rolPermitido(cuenta.getRol(),publico)){
                     try(PreparedStatement p=c.prepareStatement("UPDATE auth_intentos SET fallos=?,ventana=IF(?,CURRENT_TIMESTAMP,ventana),bloqueado_hasta=IF(?>=5,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 15 MINUTE),NULL) WHERE clave=?")){p.setInt(1,fallos+1);p.setBoolean(2,expirado);p.setInt(3,fallos+1);p.setString(4,clave);p.executeUpdate();}
                     audit.registrar(c,null,"LOGIN_RECHAZADO","autenticacion",clave,"{}","Credenciales no válidas");c.commit();throw new AccesoDenegado();
                 }

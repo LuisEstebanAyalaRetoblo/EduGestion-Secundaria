@@ -32,7 +32,7 @@ public class InstitutionServlet extends HttpServlet {
         try{
             if("login".equals(page)){
                 String p=req.getParameter("password");if(p==null || p.length()>128)throw new CoreService.AccesoDenegado();
-                char[] password=p.toCharArray();Cuenta nueva;try{nueva=service.autenticar(req.getParameter("usuario"),password);}finally{Arrays.fill(password,'\0');}
+                char[] password=p.toCharArray();Cuenta nueva;try{nueva=service.autenticar(req.getParameter("usuario"),password,OrigenSolicitud.publico(req));}finally{Arrays.fill(password,'\0');}
                 authenticated(req,res,nueva);res.sendRedirect(req.getContextPath()+(nueva.isCambio()?"/institucional/clave":panel(nueva)));return;
             }
             if("salir".equals(page)){
@@ -68,7 +68,7 @@ public class InstitutionServlet extends HttpServlet {
     /** URL canónica por rol; evita formularios sobre un alias reenviado internamente. */
     private String panel(Cuenta cuenta){return "IT".equals(cuenta.getRol())?"/institucional/it/panel":"/institucional/panel";}
     private void authenticated(HttpServletRequest req,HttpServletResponse res,Cuenta cuenta){
-        req.changeSessionId();HttpSession session=req.getSession();session.setAttribute("cuentaReal",cuenta);session.setAttribute("csrfReal",Passwords.temporal());InstitutionFilter.cookie(req,res,session.getId(),false);
+        req.changeSessionId();HttpSession session=req.getSession();session.setAttribute("cuentaReal",cuenta);session.setAttribute("origenAutenticado",req.getAttribute(OrigenSolicitud.ATRIBUTO));session.setAttribute("csrfReal",Passwords.temporal());InstitutionFilter.cookie(req,res,session.getId(),false);
     }
     private void view(HttpServletRequest req,HttpServletResponse res,String page)throws ServletException,IOException{req.setAttribute("paginaReal",page);req.getRequestDispatcher("/WEB-INF/vistas/institucional/panel.jsp").forward(req,res);}
     private void diagnostico(SQLException e){
