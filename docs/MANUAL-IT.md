@@ -40,3 +40,7 @@ No incluir contraseñas en motivos o campos de texto. No capturar formularios de
 ## Corrección BUG-IT-001
 
 El ingreso y el cambio de clave IT utilizan la URL canónica /institucional/it/panel. Los formularios tienen destinos POST explícitos. Si conservabas una página 405 anterior, abre de nuevo el login; no reutilices su formulario viejo. Ver docs/incidentes/BUG-IT-001.md para causa y pruebas.
+
+## Navegación de contraseña — BUG-IT-002
+
+Durante un cambio voluntario se conserva el menú IT (panel, usuarios, auditoría y contraseña), sin opciones académicas. Durante el cambio obligatorio solo se permite actualizar la contraseña o cerrar sesión; no se muestran accesos a módulos. El mismo componente compartido conserva los menús autorizados de Director, Docente y Estudiante. Backend y CSRF permanecen sin cambios.
