@@ -1,0 +1,16 @@
+flowchart TB
+    U["Navegador remoto<br/>Cuatro roles"] -->|"HTTPS público"| CF["Borde de Cloudflare<br/>Certificado HTTPS"]
+    CF <-->|"Túnel cifrado<br/>Saliente desde el Mac"| T
+    subgraph MAC["Mac servidor: loopback"]
+        T["cloudflared<br/>Quick Tunnel institucional"] -->|"HTTP 127.0.0.1:18080"| P["Proxy inverso Python<br/>Lista cerrada de rutas"]
+        P -->|"HTTP 127.0.0.1:8080<br/>Marca privada obligatoria"| A["GlassFish / WebEducativa<br/>Autenticación, TOTP y sesiones"]
+        A -->|"JDBC con TLS y validación CA"| DB["MySQL 8.4<br/>127.0.0.1:3306"]
+        A --> MFA["Almacén MFA cifrado<br/>Fuera del WAR y del repositorio"]
+        CFG["Configuración privada<br/>Fuera del repositorio"] -.-> P
+        CFG -.-> A
+        INT["Administración GlassFish<br/>TEST y rutas DEMO<br/>Sin rutas públicas autorizadas"]
+    end
+    classDef external fill:#EAF0F6,stroke:#36546D,color:#172B3A;
+    classDef internal fill:#F6F7F8,stroke:#536471,color:#172B3A;
+    class U,CF external;
+    class T,P,A,DB,MFA,CFG,INT internal;

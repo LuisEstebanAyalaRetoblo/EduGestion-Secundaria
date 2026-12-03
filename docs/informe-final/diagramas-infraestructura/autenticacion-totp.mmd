@@ -1,0 +1,26 @@
+flowchart LR
+    subgraph IDENT["1. Credenciales"]
+        direction TB
+        A["Login institucional<br/>HTTPS común"] --> B{"¿Credenciales<br/>válidas?"}
+        B -->|"No"| R["Rechazar<br/>Auditar intento"]
+        B -->|"Sí"| C{"¿IT por<br/>canal remoto?"}
+        C -->|"No"| S["Sesión según<br/>permisos"]
+        C -->|"Sí"| D["Pendiente: 5 min<br/>IT sin privilegios"]
+        D --> X(("A"))
+    end
+    subgraph MFA["2. Segundo factor"]
+        direction TB
+        Y(("A")) --> E{"¿Factor<br/>vinculado?"}
+        E -->|"Sí"| F["Introducir TOTP<br/>del autenticador"]
+        E -->|"No"| G["Alta autorizada<br/>Canje y TOTP<br/>Cambiar clave<br/>si corresponde"]
+        G --> K{"¿Verificación<br/>satisfactoria?"}
+        F --> K
+        K -->|"No"| L["Sin privilegios<br/>Límites y caducidad"]
+        K -->|"Sí"| M["Rotar sesión<br/>y token CSRF<br/>Auditar sin secretos"]
+        M --> N["Panel IT<br/>Revalidar sesión"]
+    end
+    IDENT ~~~ MFA
+    classDef process fill:#F6F7F8,stroke:#536471,color:#172B3A;
+    classDef decision fill:#EAF0F6,stroke:#36546D,color:#172B3A;
+    class A,R,S,D,F,G,L,M,N process;
+    class B,C,E,K decision;

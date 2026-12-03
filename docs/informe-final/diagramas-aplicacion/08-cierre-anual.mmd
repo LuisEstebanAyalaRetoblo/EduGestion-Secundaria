@@ -1,0 +1,9 @@
+flowchart TB
+ A["Director: cierre global<br/>con motivo"] --> B["Revalidar bajo bloqueo:<br/>año finalizado y tres trimestres"]
+ B --> C["Comprobar matrículas, ofertas,<br/>cierres y anuales vigentes;<br/>sin solicitudes pendientes;<br/>recuperaciones existentes aprobadas"]
+ C --> D{"¿Expediente completo?"}
+ D -->|No| E["Rechazar; no inventar notas"]
+ D -->|Sí| F["Registrar cierre y auditoría;<br/>bloquear escrituras del año"]
+ F --> G["Boleta definitiva mientras<br/>exista cierre anual vigente"]
+ G --> H["Reapertura motivada: conservar historia;<br/>requiere nuevo cierre validado"]
+  classDef default fill:#ffffff,stroke:#34495e,color:#17202a,stroke-width:1px;

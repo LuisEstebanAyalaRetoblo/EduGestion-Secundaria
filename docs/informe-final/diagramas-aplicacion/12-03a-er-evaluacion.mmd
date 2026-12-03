@@ -1,0 +1,61 @@
+erDiagram
+    direction TB
+    rubricas {
+        int id PK
+        int id_actor FK
+    }
+    politicas_recuperacion {
+        int id PK
+        int id_actor FK
+    }
+    configuracion_operativa {
+        tinyint id PK
+        int id_rubrica FK
+        int id_politica FK
+    }
+    actas {
+        int id PK
+        int id_oferta FK
+        int id_trimestre FK
+        int id_rubrica FK
+        varchar(15) estado
+    }
+    evaluaciones_academicas {
+        int id PK
+        int id_acta FK
+    }
+    notas_academicas {
+        int id PK
+        int id_evaluacion FK
+        int id_matricula FK
+        decimal(4,2) nota
+    }
+    notas_historial {
+        bigint id PK
+        int id_nota FK
+        int id_actor FK
+    }
+    solicitudes_academicas {
+        int id PK
+        int id_acta FK
+        int id_nota FK
+        varchar(15) estado
+        int id_solicitante FK
+        int id_resolutor FK
+        int cierre_pendiente UK
+        int nota_pendiente UK
+    }
+    revisiones_actas {
+        int id_acta PK,FK
+        tinyint(1) pendiente
+        int id_actor FK
+    }
+    rubricas ||--o{ actas : "id_rubrica"
+    rubricas ||--o{ configuracion_operativa : "id_rubrica"
+    politicas_recuperacion o|--o{ configuracion_operativa : "id_politica"
+    actas ||--o{ evaluaciones_academicas : "id_acta"
+    evaluaciones_academicas ||--o{ notas_academicas : "id_evaluacion"
+    notas_academicas ||--o{ notas_historial : "id_nota"
+    actas ||--o| revisiones_actas : "id_acta"
+    actas ||--o{ solicitudes_academicas : "id_acta"
+    notas_academicas o|--o{ solicitudes_academicas : "id_nota"

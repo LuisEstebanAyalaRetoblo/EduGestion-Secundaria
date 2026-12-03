@@ -1,0 +1,17 @@
+flowchart TB
+  U["Usuarios institucionales<br/>IT · Director · Docente · Estudiante"]
+  F["Control de solicitudes<br/>InstitutionFilter · sesión · rol · CSRF"]
+  C["Controladores Servlet<br/>Institution · Academico · Operaciones<br/>Portal · IT · Perfil · MFA"]
+  V["Presentación<br/>JSP bajo WEB-INF · tags compartidos<br/>CSS y JavaScript locales"]
+  S["Servicios de negocio<br/>Core · Academico · Operaciones · Estabilizacion<br/>Portal · Panel · Reporte · IT · Perfil"]
+  P["Cálculo compartido<br/>Promedios: BigDecimal<br/>Resultado oficial y simulación"]
+  D["Persistencia y auditoría<br/>IdentityDao · AcademicoDao · AuditDao<br/>Database: conexiones JDBC"]
+  B[("MySQL: 48 tablas<br/>Identidad · núcleo y operación académica<br/>Historiales · portal institucional")]
+  R["Documentos y consultas<br/>ExportadorReportes<br/>CSV · PDF · impresión"]
+  U --> F --> C
+  C -->|Presenta| V
+  C -->|Delega| S
+  S --> P
+  S --> D --> B
+  S --> R
+  classDef default fill:#ffffff,stroke:#34495e,color:#17202a,stroke-width:1px;

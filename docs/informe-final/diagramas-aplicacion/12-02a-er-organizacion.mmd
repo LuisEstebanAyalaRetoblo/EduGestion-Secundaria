@@ -1,0 +1,57 @@
+erDiagram
+    direction TB
+    anios_escolares {
+        int id PK
+        smallint anio UK
+        varchar(15) estado
+    }
+    trimestres {
+        int id PK
+        int id_anio FK
+        tinyint numero
+    }
+    grados {
+        tinyint id PK
+        varchar(30) nombre UK
+    }
+    aulas {
+        int id PK
+        varchar(20) codigo UK
+        smallint capacidad
+    }
+    secciones {
+        int id PK
+        int id_anio FK
+        tinyint id_grado FK
+        int id_aula FK
+        smallint capacidad
+    }
+    cursos {
+        int id PK
+        varchar(20) codigo UK
+    }
+    ofertas_academicas {
+        int id PK
+        int id_seccion FK
+        int id_curso FK
+    }
+    asignaciones_docentes {
+        int id PK
+        int id_oferta FK
+        int id_docente FK
+        int oferta_vigente UK
+    }
+    tutorias {
+        int id PK
+        int id_seccion FK
+        int id_docente FK
+        int seccion_vigente UK
+    }
+    ofertas_academicas ||--o{ asignaciones_docentes : "id_oferta"
+    secciones ||--o{ ofertas_academicas : "id_seccion"
+    cursos ||--o{ ofertas_academicas : "id_curso"
+    anios_escolares ||--o{ secciones : "id_anio"
+    grados ||--o{ secciones : "id_grado"
+    aulas ||--o{ secciones : "id_aula"
+    anios_escolares ||--o{ trimestres : "id_anio"
+    secciones ||--o{ tutorias : "id_seccion"

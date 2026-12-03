@@ -1,0 +1,10 @@
+flowchart TB
+ A["Año finalizado;<br/>anual original desaprobada"] --> B["Director: autorizar con plazo<br/>y política A, B o C congelada"]
+ B --> C{"¿Venció sin resolver?"}
+ C -->|Sí| D["PENDIENTE_REVISION, sin cero;<br/>Director revisa o reprograma"]
+ C -->|No| E["Docente: presentar nota"]
+ D -->|Reprograma y autoriza| E
+ E --> F{"¿Director aprueba?"}
+ F -->|No| G["Conservar anual e historial"]
+ F -->|Sí| H["Aplicar política, conservar historial<br/>y publicar definitiva permitida"]
+  classDef default fill:#ffffff,stroke:#34495e,color:#17202a,stroke-width:1px;

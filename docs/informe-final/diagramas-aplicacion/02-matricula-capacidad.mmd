@@ -1,0 +1,11 @@
+flowchart TB
+ A["Director: alta, traslado<br/>o reingreso"] --> B["Validar año, estudiante,<br/>apoderado y tipo de operación"]
+ B --> C["Bloquear destino y comprobar<br/>capacidad oficial y física"]
+ C --> D{"¿Excede cupo oficial?"}
+ D -->|Sí| E["Exigir autorización<br/>y motivo de sobrecupo"]
+ D -->|No| F{"¿Cumple todas las reglas?"}
+ E --> F
+ F -->|No| X["Rechazar sin confirmar cambios"]
+ F -->|Sí| G["Crear o conservar matrícula;<br/>registrar adscripción e historial"]
+ G --> H["Auditar y confirmar;<br/>ante fallo, revertir"]
+  classDef default fill:#ffffff,stroke:#34495e,color:#17202a,stroke-width:1px;

@@ -1,0 +1,9 @@
+flowchart TB
+ A["Docente: horario y fecha"] --> B["Validar asignación, trimestre,<br/>día y fecha no futura"]
+ B --> C["Sesión única; alumnado según<br/>adscripción al inicio de clase"]
+ C --> D["Registrar estados;<br/>justificación con motivo"]
+ D --> E{"¿Datos válidos?"}
+ E -->|No| F["Revertir guardado masivo"]
+ E -->|Sí| G["Guardar asistencia,<br/>historial y auditoría"]
+ G --> H["Calcular indicador sin<br/>justificados ni pendientes"]
+  classDef default fill:#ffffff,stroke:#34495e,color:#17202a,stroke-width:1px;

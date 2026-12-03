@@ -1,0 +1,796 @@
+erDiagram
+    actas {
+        int id PK
+        int id_oferta FK
+        int id_trimestre FK
+        int id_rubrica FK
+        varchar(15) estado
+    }
+    anios_escolares {
+        int id PK
+        smallint anio UK
+        date inicio
+        date fin
+        varchar(15) estado
+    }
+    anuales_historial {
+        bigint id PK
+        int id_anual FK
+        decimal(4,2) promedio
+        tinyint original
+        tinyint definitiva
+        int id_actor FK
+        varchar(500) motivo
+        timestamp(6) fecha
+    }
+    anulaciones_evaluaciones {
+        int id PK
+        int id_evaluacion FK,UK
+        varchar(12) estado
+        int id_solicitante FK
+        int id_director FK
+        varchar(500) motivo
+        varchar(500) resolucion
+        timestamp(6) fecha
+        timestamp(6) resuelta_en
+    }
+    apoderados {
+        int id PK
+        int id_persona FK,UK
+    }
+    asignaciones_docentes {
+        int id PK
+        int id_oferta FK
+        int id_docente FK
+        timestamp(6) inicio
+        timestamp(6) fin
+        varchar(500) motivo
+        int oferta_vigente UK
+    }
+    asistencias_clase {
+        int id PK
+        int id_sesion FK
+        int id_matricula FK
+        varchar(12) estado
+        varchar(500) motivo
+    }
+    asistencias_historial {
+        bigint id PK
+        int id_asistencia FK
+        varchar(12) anterior
+        varchar(12) nueva
+        varchar(500) motivo_anterior
+        varchar(500) motivo_nuevo
+        int id_actor FK
+        timestamp(6) fecha
+    }
+    auditoria_eventos {
+        bigint id PK
+        int id_actor FK
+        timestamp(6) fecha
+        varchar(50) accion
+        varchar(30) entidad
+        varchar(64) entidad_id
+        json cambios
+        varchar(500) motivo
+    }
+    aulas {
+        int id PK
+        varchar(20) codigo UK
+        varchar(80) nombre
+        smallint capacidad
+        tinyint(1) activo
+    }
+    auth_intentos {
+        char(64) clave PK
+        int fallos
+        timestamp ventana
+        timestamp bloqueado_hasta
+    }
+    autorizaciones_cupo {
+        int id PK
+        int id_estudiante FK
+        int id_seccion FK
+        int id_director FK
+        varchar(500) motivo
+        timestamp(6) fecha
+    }
+    cierres_anuales {
+        int id_anio PK,FK
+        tinyint(1) cerrado
+        int revision
+        int id_actor FK
+        varchar(500) motivo
+        timestamp(6) fecha
+    }
+    comunicados {
+        int id PK
+        varchar(180) titulo
+        text contenido
+        date fecha
+        varchar(12) prioridad
+        varchar(12) estado
+        varchar(15) destino
+        tinyint id_grado FK
+        int id_seccion FK
+        int version
+        int id_actor FK
+        timestamp(6) actualizado
+    }
+    comunicados_lecturas {
+        int id_comunicado PK,FK
+        int version PK,FK
+        int id_usuario PK,FK
+        timestamp(6) fecha
+    }
+    comunicados_versiones {
+        int id_comunicado PK,FK
+        int version PK
+        varchar(180) titulo
+        text contenido
+        date fecha
+        varchar(12) prioridad
+        varchar(12) estado
+        varchar(15) destino
+        tinyint id_grado
+        int id_seccion
+        int id_actor FK
+        timestamp(6) registrado
+    }
+    configuracion_operativa {
+        tinyint id PK
+        int id_rubrica FK
+        int id_politica FK
+    }
+    cursos {
+        int id PK
+        varchar(20) codigo UK
+        varchar(100) nombre
+        decimal(4,1) horas_semanales
+        tinyint(1) activo
+    }
+    docentes {
+        int id PK
+        int id_persona FK,UK
+        int id_usuario FK,UK
+        varchar(30) codigo UK
+        varchar(150) especialidad
+    }
+    estudiante_apoderado {
+        int id_estudiante PK,FK
+        int id_apoderado PK,FK
+        varchar(40) parentesco
+        tinyint(1) activo
+    }
+    estudiantes {
+        int id PK
+        int id_persona FK,UK
+        int id_usuario FK,UK
+        varchar(30) codigo UK
+    }
+    evaluaciones_academicas {
+        int id PK
+        int id_acta FK
+        varchar(12) categoria
+        varchar(150) titulo
+        varchar(1000) descripcion
+        date fecha
+    }
+    eventos_academicos {
+        bigint id PK
+        int id_anio FK
+        int id_acta FK
+        int id_evaluacion FK
+        int id_matricula FK
+        varchar(40) accion
+        int id_actor FK
+        varchar(500) motivo
+        timestamp(6) fecha
+    }
+    grados {
+        tinyint id PK
+        varchar(30) nombre UK
+        tinyint(1) activo
+    }
+    historial_secciones {
+        int id PK
+        int id_matricula FK
+        int id_anio FK
+        int id_seccion FK
+        timestamp(6) inicio
+        timestamp(6) fin
+        varchar(500) motivo
+        int id_actor FK
+        int id_autorizacion_cupo FK
+        int matricula_vigente UK
+    }
+    horarios_clase {
+        int id PK
+        int id_asignacion FK
+        int id_aula FK
+        tinyint dia
+        time inicio
+        time fin
+        tinyint(1) activo
+    }
+    institucion {
+        tinyint id PK
+        varchar(150) nombre
+        varchar(20) codigo_modular
+        varchar(250) direccion
+        varchar(30) telefono
+        varchar(254) correo
+        varchar(150) director
+        int id_anio_activo FK
+    }
+    matriculas {
+        int id PK
+        int id_estudiante FK
+        int id_anio FK
+        int id_apoderado_principal FK
+        timestamp(6) fecha
+        varchar(15) estado
+        varchar(500) motivo_estado
+    }
+    notas_academicas {
+        int id PK
+        int id_evaluacion FK
+        int id_matricula FK
+        decimal(4,2) nota
+        tinyint(1) publicada
+    }
+    notas_historial {
+        bigint id PK
+        int id_nota FK
+        decimal(4,2) anterior
+        decimal(4,2) nueva
+        tinyint(1) publicada_anterior
+        tinyint(1) publicada_nueva
+        int id_actor FK
+        varchar(500) motivo
+        timestamp(6) fecha
+    }
+    ofertas_academicas {
+        int id PK
+        int id_seccion FK
+        int id_curso FK
+        decimal(4,1) horas_semanales
+        tinyint(1) activo
+    }
+    personas {
+        int id PK
+        varchar(100) nombres
+        varchar(100) apellidos
+        varchar(12) tipo_documento
+        varchar(30) numero_documento
+        char(2) pais_emisor
+        date fecha_nacimiento
+        varchar(254) correo
+        varchar(25) telefono
+        varchar(255) direccion
+        timestamp(6) creada_en
+    }
+    politicas_recuperacion {
+        int id PK
+        char(1) modalidad
+        int id_actor FK
+        timestamp(6) fecha
+    }
+    recuperaciones_anuales {
+        int id PK
+        int id_anual FK,UK
+        int id_politica FK
+        date limite
+        decimal(4,2) nota
+        tinyint propuesta
+        varchar(20) estado
+        int id_director FK
+        int id_docente FK
+        varchar(500) motivo
+        varchar(500) resolucion
+    }
+    recuperaciones_historial {
+        bigint id PK
+        int id_recuperacion FK
+        decimal(4,2) nota
+        tinyint propuesta
+        varchar(20) estado
+        date limite
+        int id_actor FK
+        varchar(500) motivo
+        timestamp(6) fecha
+    }
+    resultados_anuales {
+        int id PK
+        int id_matricula FK
+        int id_curso FK
+        decimal(4,2) promedio
+        tinyint oficial_original
+        tinyint definitiva
+        int revision
+    }
+    resultados_historial {
+        bigint id PK
+        int id_resultado FK
+        decimal(24,16) calculado
+        decimal(4,2) visible
+        tinyint oficial
+        int id_actor FK
+        varchar(500) motivo
+        timestamp(6) fecha
+    }
+    resultados_trimestrales {
+        int id PK
+        int id_acta FK
+        int id_matricula FK
+        decimal(24,16) promedio_calculado
+        decimal(4,2) promedio_visible
+        tinyint oficial
+        int revision
+    }
+    revisiones_actas {
+        int id_acta PK,FK
+        tinyint(1) pendiente
+        int id_actor FK
+        varchar(500) motivo
+        timestamp(6) fecha
+    }
+    roles {
+        int id PK
+        varchar(20) codigo UK
+    }
+    rubricas {
+        int id PK
+        decimal(5,2) tareas
+        decimal(5,2) practicas
+        decimal(5,2) examenes
+        timestamp(6) fecha
+        int id_actor FK
+    }
+    schema_migrations {
+        int version PK
+        char(64) checksum
+        timestamp(6) aplicada_en
+    }
+    secciones {
+        int id PK
+        int id_anio FK
+        tinyint id_grado FK
+        int id_aula FK
+        varchar(10) nombre
+        smallint capacidad
+        tinyint(1) activo
+    }
+    sesiones_asistencia {
+        int id PK
+        int id_horario FK
+        date fecha
+        int id_trimestre FK
+    }
+    solicitudes_academicas {
+        int id PK
+        varchar(12) tipo
+        int id_acta FK
+        int id_nota FK
+        decimal(4,2) anterior
+        decimal(4,2) propuesta
+        varchar(500) motivo
+        varchar(15) estado
+        int id_solicitante FK
+        int id_resolutor FK
+        varchar(500) resolucion
+        timestamp(6) fecha
+        timestamp(6) resuelta_en
+        int cierre_pendiente UK
+        int nota_pendiente UK
+    }
+    trimestres {
+        int id PK
+        int id_anio FK
+        tinyint numero
+        date inicio
+        date fin
+    }
+    tutorias {
+        int id PK
+        int id_seccion FK
+        int id_docente FK
+        timestamp(6) inicio
+        timestamp(6) fin
+        varchar(500) motivo
+        int seccion_vigente UK
+    }
+    usuarios {
+        int id PK
+        int id_persona FK,UK
+        int id_rol FK
+        varchar(40) usuario UK
+        varchar(255) credencial_hash
+        tinyint(1) debe_cambiar_clave
+        tinyint(1) activo
+        int auth_version
+        timestamp(6) creado_en
+    }
+
+%% Restricciones reales adicionales (SQL autoritativo, sin datos):
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `anio` (`anio`),
+%%   CONSTRAINT `anios_escolares_chk_1` CHECK ((`anio` between 2000 and 2200)),
+%%   CONSTRAINT `anios_escolares_chk_2` CHECK ((`inicio` <= `fin`)),
+%%   CONSTRAINT `anios_escolares_chk_3` CHECK ((`estado` in (_utf8mb4'PLANIFICADO',_utf8mb4'ABIERTO')))
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `codigo` (`codigo`),
+%%   CONSTRAINT `aulas_chk_1` CHECK ((`capacidad` between 1 and 200))
+%%   PRIMARY KEY (`clave`),
+%%   CONSTRAINT `ck_fallos` CHECK ((`fallos` >= 0))
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `codigo` (`codigo`),
+%%   CONSTRAINT `cursos_chk_1` CHECK (((`horas_semanales` > 0) and (`horas_semanales` <= 40)))
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `nombre` (`nombre`),
+%%   CONSTRAINT `grados_chk_1` CHECK ((`id` between 1 and 5))
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `uq_documento` (`tipo_documento`,`pais_emisor`,`numero_documento`),
+%%   CONSTRAINT `ck_nombres` CHECK (((char_length(trim(`nombres`)) > 0) and (char_length(trim(`apellidos`)) > 0))),
+%%   CONSTRAINT `ck_tipo_doc` CHECK ((`tipo_documento` in (_utf8mb4'DNI',_utf8mb4'CE',_utf8mb4'PASAPORTE')))
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `codigo` (`codigo`),
+%%   CONSTRAINT `ck_rol` CHECK ((`codigo` in (_utf8mb4'IT',_utf8mb4'DIRECTOR',_utf8mb4'DOCENTE',_utf8mb4'ESTUDIANTE')))
+%%   PRIMARY KEY (`version`)
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `id_persona` (`id_persona`),
+%%   CONSTRAINT `apoderados_ibfk_1` FOREIGN KEY (`id_persona`) REFERENCES `personas` (`id`)
+%%   PRIMARY KEY (`id`),
+%%   KEY `id_anio_activo` (`id_anio_activo`),
+%%   CONSTRAINT `institucion_ibfk_1` FOREIGN KEY (`id_anio_activo`) REFERENCES `anios_escolares` (`id`),
+%%   CONSTRAINT `institucion_chk_1` CHECK ((`id` = 1))
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `id_anio` (`id_anio`,`id_grado`,`nombre`),
+%%   UNIQUE KEY `id` (`id`,`id_anio`),
+%%   KEY `id_grado` (`id_grado`),
+%%   KEY `id_aula` (`id_aula`),
+%%   CONSTRAINT `secciones_ibfk_1` FOREIGN KEY (`id_anio`) REFERENCES `anios_escolares` (`id`),
+%%   CONSTRAINT `secciones_ibfk_2` FOREIGN KEY (`id_grado`) REFERENCES `grados` (`id`),
+%%   CONSTRAINT `secciones_ibfk_3` FOREIGN KEY (`id_aula`) REFERENCES `aulas` (`id`),
+%%   CONSTRAINT `secciones_chk_1` CHECK ((`capacidad` between 1 and 200))
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `id_anio` (`id_anio`,`numero`),
+%%   CONSTRAINT `trimestres_ibfk_1` FOREIGN KEY (`id_anio`) REFERENCES `anios_escolares` (`id`),
+%%   CONSTRAINT `trimestres_chk_1` CHECK ((`numero` between 1 and 3)),
+%%   CONSTRAINT `trimestres_chk_2` CHECK ((`inicio` <= `fin`))
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `usuario` (`usuario`),
+%%   UNIQUE KEY `id_persona` (`id_persona`),
+%%   KEY `id_rol` (`id_rol`),
+%%   CONSTRAINT `usuarios_ibfk_1` FOREIGN KEY (`id_persona`) REFERENCES `personas` (`id`),
+%%   CONSTRAINT `usuarios_ibfk_2` FOREIGN KEY (`id_rol`) REFERENCES `roles` (`id`),
+%%   CONSTRAINT `ck_auth_version` CHECK ((`auth_version` >= 0))
+%%   PRIMARY KEY (`id`),
+%%   KEY `ix_audit_entidad` (`entidad`,`entidad_id`,`fecha`),
+%%   KEY `ix_audit_actor` (`id_actor`,`fecha`),
+%%   CONSTRAINT `auditoria_eventos_ibfk_1` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`)
+%%   PRIMARY KEY (`id_anio`),
+%%   KEY `id_actor` (`id_actor`),
+%%   CONSTRAINT `cierres_anuales_ibfk_1` FOREIGN KEY (`id_anio`) REFERENCES `anios_escolares` (`id`),
+%%   CONSTRAINT `cierres_anuales_ibfk_2` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`),
+%%   CONSTRAINT `cierres_anuales_chk_1` CHECK ((char_length(trim(`motivo`)) >= 5))
+%%   PRIMARY KEY (`id`),
+%%   KEY `id_grado` (`id_grado`),
+%%   KEY `id_seccion` (`id_seccion`),
+%%   KEY `id_actor` (`id_actor`),
+%%   KEY `ix_comunicados` (`estado`,`fecha`,`prioridad`),
+%%   CONSTRAINT `comunicados_ibfk_1` FOREIGN KEY (`id_grado`) REFERENCES `grados` (`id`),
+%%   CONSTRAINT `comunicados_ibfk_2` FOREIGN KEY (`id_seccion`) REFERENCES `secciones` (`id`),
+%%   CONSTRAINT `comunicados_ibfk_3` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`),
+%%   CONSTRAINT `comunicados_chk_1` CHECK ((`prioridad` in (_utf8mb4'NORMAL',_utf8mb4'IMPORTANTE',_utf8mb4'URGENTE'))),
+%%   CONSTRAINT `comunicados_chk_2` CHECK ((`estado` in (_utf8mb4'BORRADOR',_utf8mb4'PUBLICADO',_utf8mb4'ARCHIVADO'))),
+%%   CONSTRAINT `comunicados_chk_3` CHECK ((`destino` in (_utf8mb4'INSTITUCION',_utf8mb4'DOCENTES',_utf8mb4'ESTUDIANTES',_utf8mb4'GRADO',_utf8mb4'SECCION'))),
+%%   CONSTRAINT `comunicados_chk_4` CHECK ((((`destino` = _utf8mb4'GRADO') and (`id_grado` is not null) and (`id_seccion` is null)) or ((`destino` = _utf8mb4'SECCION') and (`id_seccion` is not null) and (`id_grado` is null)) or ((`destino` in (_utf8mb4'INSTITUCION',_utf8mb4'DOCENTES',_utf8mb4'ESTUDIANTES')) and (`id_grado` is null) and (`id_seccion` is null)))),
+%%   CONSTRAINT `comunicados_chk_5` CHECK ((`version` > 0))
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `id_persona` (`id_persona`),
+%%   UNIQUE KEY `id_usuario` (`id_usuario`),
+%%   UNIQUE KEY `codigo` (`codigo`),
+%%   CONSTRAINT `docentes_ibfk_1` FOREIGN KEY (`id_persona`) REFERENCES `personas` (`id`),
+%%   CONSTRAINT `docentes_ibfk_2` FOREIGN KEY (`id_usuario`) REFERENCES `usuarios` (`id`)
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `id_persona` (`id_persona`),
+%%   UNIQUE KEY `id_usuario` (`id_usuario`),
+%%   UNIQUE KEY `codigo` (`codigo`),
+%%   CONSTRAINT `estudiantes_ibfk_1` FOREIGN KEY (`id_persona`) REFERENCES `personas` (`id`),
+%%   CONSTRAINT `estudiantes_ibfk_2` FOREIGN KEY (`id_usuario`) REFERENCES `usuarios` (`id`)
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `id_seccion` (`id_seccion`,`id_curso`),
+%%   KEY `id_curso` (`id_curso`),
+%%   CONSTRAINT `ofertas_academicas_ibfk_1` FOREIGN KEY (`id_seccion`) REFERENCES `secciones` (`id`),
+%%   CONSTRAINT `ofertas_academicas_ibfk_2` FOREIGN KEY (`id_curso`) REFERENCES `cursos` (`id`),
+%%   CONSTRAINT `ofertas_academicas_chk_1` CHECK (((`horas_semanales` > 0) and (`horas_semanales` <= 40)))
+%%   PRIMARY KEY (`id`),
+%%   KEY `id_actor` (`id_actor`),
+%%   CONSTRAINT `politicas_recuperacion_ibfk_1` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`),
+%%   CONSTRAINT `politicas_recuperacion_chk_1` CHECK ((`modalidad` in (_utf8mb4'A',_utf8mb4'B',_utf8mb4'C')))
+%%   PRIMARY KEY (`id`),
+%%   KEY `id_actor` (`id_actor`),
+%%   CONSTRAINT `rubricas_ibfk_1` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`),
+%%   CONSTRAINT `rubricas_chk_1` CHECK (((`tareas` >= 0) and (`practicas` >= 0) and (`examenes` >= 0) and (((`tareas` + `practicas`) + `examenes`) = 100)))
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `id_oferta` (`id_oferta`,`id_trimestre`),
+%%   KEY `id_trimestre` (`id_trimestre`),
+%%   KEY `id_rubrica` (`id_rubrica`),
+%%   CONSTRAINT `actas_ibfk_1` FOREIGN KEY (`id_oferta`) REFERENCES `ofertas_academicas` (`id`),
+%%   CONSTRAINT `actas_ibfk_2` FOREIGN KEY (`id_trimestre`) REFERENCES `trimestres` (`id`),
+%%   CONSTRAINT `actas_ibfk_3` FOREIGN KEY (`id_rubrica`) REFERENCES `rubricas` (`id`),
+%%   CONSTRAINT `actas_chk_1` CHECK ((`estado` in (_utf8mb4'ABIERTO',_utf8mb4'SOLICITADO',_utf8mb4'CERRADO')))
+%%   `oferta_vigente` int GENERATED ALWAYS AS (if((`fin` is null),`id_oferta`,NULL)) STORED,
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `oferta_vigente` (`oferta_vigente`),
+%%   KEY `id_oferta` (`id_oferta`),
+%%   KEY `ix_carga` (`id_docente`,`fin`),
+%%   CONSTRAINT `asignaciones_docentes_ibfk_1` FOREIGN KEY (`id_oferta`) REFERENCES `ofertas_academicas` (`id`),
+%%   CONSTRAINT `asignaciones_docentes_ibfk_2` FOREIGN KEY (`id_docente`) REFERENCES `docentes` (`id`),
+%%   CONSTRAINT `asignaciones_docentes_chk_1` CHECK (((`fin` is null) or (`fin` >= `inicio`)))
+%%   PRIMARY KEY (`id`),
+%%   KEY `id_estudiante` (`id_estudiante`),
+%%   KEY `id_seccion` (`id_seccion`),
+%%   KEY `id_director` (`id_director`),
+%%   CONSTRAINT `autorizaciones_cupo_ibfk_1` FOREIGN KEY (`id_estudiante`) REFERENCES `estudiantes` (`id`),
+%%   CONSTRAINT `autorizaciones_cupo_ibfk_2` FOREIGN KEY (`id_seccion`) REFERENCES `secciones` (`id`),
+%%   CONSTRAINT `autorizaciones_cupo_ibfk_3` FOREIGN KEY (`id_director`) REFERENCES `usuarios` (`id`),
+%%   CONSTRAINT `autorizaciones_cupo_chk_1` CHECK ((char_length(trim(`motivo`)) >= 10))
+%%   PRIMARY KEY (`id_comunicado`,`version`),
+%%   KEY `id_actor` (`id_actor`),
+%%   CONSTRAINT `comunicados_versiones_ibfk_1` FOREIGN KEY (`id_comunicado`) REFERENCES `comunicados` (`id`),
+%%   CONSTRAINT `comunicados_versiones_ibfk_2` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`)
+%%   PRIMARY KEY (`id`),
+%%   KEY `id_rubrica` (`id_rubrica`),
+%%   KEY `id_politica` (`id_politica`),
+%%   CONSTRAINT `configuracion_operativa_ibfk_1` FOREIGN KEY (`id_rubrica`) REFERENCES `rubricas` (`id`),
+%%   CONSTRAINT `configuracion_operativa_ibfk_2` FOREIGN KEY (`id_politica`) REFERENCES `politicas_recuperacion` (`id`),
+%%   CONSTRAINT `configuracion_operativa_chk_1` CHECK ((`id` = 1))
+%%   PRIMARY KEY (`id_estudiante`,`id_apoderado`),
+%%   KEY `id_apoderado` (`id_apoderado`),
+%%   CONSTRAINT `estudiante_apoderado_ibfk_1` FOREIGN KEY (`id_estudiante`) REFERENCES `estudiantes` (`id`),
+%%   CONSTRAINT `estudiante_apoderado_ibfk_2` FOREIGN KEY (`id_apoderado`) REFERENCES `apoderados` (`id`)
+%%   `seccion_vigente` int GENERATED ALWAYS AS (if((`fin` is null),`id_seccion`,NULL)) STORED,
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `seccion_vigente` (`seccion_vigente`),
+%%   KEY `id_seccion` (`id_seccion`),
+%%   KEY `ix_tutor` (`id_docente`,`fin`),
+%%   CONSTRAINT `tutorias_ibfk_1` FOREIGN KEY (`id_seccion`) REFERENCES `secciones` (`id`),
+%%   CONSTRAINT `tutorias_ibfk_2` FOREIGN KEY (`id_docente`) REFERENCES `docentes` (`id`),
+%%   CONSTRAINT `tutorias_chk_1` CHECK (((`fin` is null) or (`fin` >= `inicio`)))
+%%   PRIMARY KEY (`id_comunicado`,`version`,`id_usuario`),
+%%   KEY `id_usuario` (`id_usuario`),
+%%   CONSTRAINT `comunicados_lecturas_ibfk_1` FOREIGN KEY (`id_comunicado`, `version`) REFERENCES `comunicados_versiones` (`id_comunicado`, `version`),
+%%   CONSTRAINT `comunicados_lecturas_ibfk_2` FOREIGN KEY (`id_usuario`) REFERENCES `usuarios` (`id`)
+%%   PRIMARY KEY (`id`),
+%%   KEY `ix_evaluaciones` (`id_acta`,`categoria`,`fecha`),
+%%   CONSTRAINT `evaluaciones_academicas_ibfk_1` FOREIGN KEY (`id_acta`) REFERENCES `actas` (`id`),
+%%   CONSTRAINT `evaluaciones_academicas_chk_1` CHECK ((`categoria` in (_utf8mb4'TAREAS',_utf8mb4'PRACTICAS',_utf8mb4'EXAMENES')))
+%%   PRIMARY KEY (`id`),
+%%   KEY `id_asignacion` (`id_asignacion`),
+%%   KEY `ix_horario` (`dia`,`activo`,`inicio`,`fin`),
+%%   KEY `ix_aula_hora` (`id_aula`,`dia`,`activo`),
+%%   CONSTRAINT `horarios_clase_ibfk_1` FOREIGN KEY (`id_asignacion`) REFERENCES `asignaciones_docentes` (`id`),
+%%   CONSTRAINT `horarios_clase_ibfk_2` FOREIGN KEY (`id_aula`) REFERENCES `aulas` (`id`),
+%%   CONSTRAINT `horarios_clase_chk_1` CHECK ((`dia` between 1 and 7)),
+%%   CONSTRAINT `horarios_clase_chk_2` CHECK ((`inicio` < `fin`))
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `id_estudiante` (`id_estudiante`,`id_anio`),
+%%   UNIQUE KEY `id` (`id`,`id_anio`),
+%%   KEY `id_anio` (`id_anio`),
+%%   KEY `id_estudiante_2` (`id_estudiante`,`id_apoderado_principal`),
+%%   CONSTRAINT `matriculas_ibfk_1` FOREIGN KEY (`id_estudiante`) REFERENCES `estudiantes` (`id`),
+%%   CONSTRAINT `matriculas_ibfk_2` FOREIGN KEY (`id_anio`) REFERENCES `anios_escolares` (`id`),
+%%   CONSTRAINT `matriculas_ibfk_3` FOREIGN KEY (`id_estudiante`, `id_apoderado_principal`) REFERENCES `estudiante_apoderado` (`id_estudiante`, `id_apoderado`),
+%%   CONSTRAINT `matriculas_chk_1` CHECK ((`estado` in (_utf8mb4'ACTIVA',_utf8mb4'RETIRADA')))
+%%   PRIMARY KEY (`id_acta`),
+%%   KEY `id_actor` (`id_actor`),
+%%   CONSTRAINT `revisiones_actas_ibfk_1` FOREIGN KEY (`id_acta`) REFERENCES `actas` (`id`),
+%%   CONSTRAINT `revisiones_actas_ibfk_2` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`)
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `id_evaluacion` (`id_evaluacion`),
+%%   KEY `id_solicitante` (`id_solicitante`),
+%%   KEY `id_director` (`id_director`),
+%%   CONSTRAINT `anulaciones_evaluaciones_ibfk_1` FOREIGN KEY (`id_evaluacion`) REFERENCES `evaluaciones_academicas` (`id`),
+%%   CONSTRAINT `anulaciones_evaluaciones_ibfk_2` FOREIGN KEY (`id_solicitante`) REFERENCES `usuarios` (`id`),
+%%   CONSTRAINT `anulaciones_evaluaciones_ibfk_3` FOREIGN KEY (`id_director`) REFERENCES `usuarios` (`id`),
+%%   CONSTRAINT `anulaciones_evaluaciones_chk_1` CHECK ((`estado` in (_utf8mb4'PENDIENTE',_utf8mb4'APROBADA',_utf8mb4'RECHAZADA')))
+%%   PRIMARY KEY (`id`),
+%%   KEY `id_acta` (`id_acta`),
+%%   KEY `id_evaluacion` (`id_evaluacion`),
+%%   KEY `id_matricula` (`id_matricula`),
+%%   KEY `id_actor` (`id_actor`),
+%%   KEY `ix_eventos_anio` (`id_anio`,`fecha`),
+%%   CONSTRAINT `eventos_academicos_ibfk_1` FOREIGN KEY (`id_anio`) REFERENCES `anios_escolares` (`id`),
+%%   CONSTRAINT `eventos_academicos_ibfk_2` FOREIGN KEY (`id_acta`) REFERENCES `actas` (`id`),
+%%   CONSTRAINT `eventos_academicos_ibfk_3` FOREIGN KEY (`id_evaluacion`) REFERENCES `evaluaciones_academicas` (`id`),
+%%   CONSTRAINT `eventos_academicos_ibfk_4` FOREIGN KEY (`id_matricula`) REFERENCES `matriculas` (`id`),
+%%   CONSTRAINT `eventos_academicos_ibfk_5` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`),
+%%   CONSTRAINT `eventos_academicos_chk_1` CHECK ((char_length(trim(`motivo`)) >= 5))
+%%   `matricula_vigente` int GENERATED ALWAYS AS (if((`fin` is null),`id_matricula`,NULL)) STORED,
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `matricula_vigente` (`matricula_vigente`),
+%%   KEY `id_matricula` (`id_matricula`,`id_anio`),
+%%   KEY `id_seccion` (`id_seccion`,`id_anio`),
+%%   KEY `id_actor` (`id_actor`),
+%%   KEY `id_autorizacion_cupo` (`id_autorizacion_cupo`),
+%%   KEY `ix_ocupacion` (`id_seccion`,`fin`,`id_matricula`),
+%%   CONSTRAINT `historial_secciones_ibfk_1` FOREIGN KEY (`id_matricula`, `id_anio`) REFERENCES `matriculas` (`id`, `id_anio`),
+%%   CONSTRAINT `historial_secciones_ibfk_2` FOREIGN KEY (`id_seccion`, `id_anio`) REFERENCES `secciones` (`id`, `id_anio`),
+%%   CONSTRAINT `historial_secciones_ibfk_3` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`),
+%%   CONSTRAINT `historial_secciones_ibfk_4` FOREIGN KEY (`id_autorizacion_cupo`) REFERENCES `autorizaciones_cupo` (`id`),
+%%   CONSTRAINT `historial_secciones_chk_1` CHECK (((`fin` is null) or (`fin` >= `inicio`)))
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `id_evaluacion` (`id_evaluacion`,`id_matricula`),
+%%   KEY `id_matricula` (`id_matricula`),
+%%   CONSTRAINT `notas_academicas_ibfk_1` FOREIGN KEY (`id_evaluacion`) REFERENCES `evaluaciones_academicas` (`id`),
+%%   CONSTRAINT `notas_academicas_ibfk_2` FOREIGN KEY (`id_matricula`) REFERENCES `matriculas` (`id`),
+%%   CONSTRAINT `notas_academicas_chk_1` CHECK (((`nota` is null) or (`nota` between 0 and 20))),
+%%   CONSTRAINT `notas_academicas_chk_2` CHECK (((`publicada` = 0) or (`nota` is not null)))
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `id_matricula` (`id_matricula`,`id_curso`),
+%%   KEY `id_curso` (`id_curso`),
+%%   CONSTRAINT `resultados_anuales_ibfk_1` FOREIGN KEY (`id_matricula`) REFERENCES `matriculas` (`id`),
+%%   CONSTRAINT `resultados_anuales_ibfk_2` FOREIGN KEY (`id_curso`) REFERENCES `cursos` (`id`),
+%%   CONSTRAINT `resultados_anuales_chk_1` CHECK ((`oficial_original` between 0 and 20)),
+%%   CONSTRAINT `resultados_anuales_chk_2` CHECK ((`definitiva` between 0 and 20))
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `id_acta` (`id_acta`,`id_matricula`),
+%%   KEY `id_matricula` (`id_matricula`),
+%%   CONSTRAINT `resultados_trimestrales_ibfk_1` FOREIGN KEY (`id_acta`) REFERENCES `actas` (`id`),
+%%   CONSTRAINT `resultados_trimestrales_ibfk_2` FOREIGN KEY (`id_matricula`) REFERENCES `matriculas` (`id`),
+%%   CONSTRAINT `resultados_trimestrales_chk_1` CHECK ((`oficial` between 0 and 20))
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `id_horario` (`id_horario`,`fecha`),
+%%   KEY `id_trimestre` (`id_trimestre`),
+%%   CONSTRAINT `sesiones_asistencia_ibfk_1` FOREIGN KEY (`id_horario`) REFERENCES `horarios_clase` (`id`),
+%%   CONSTRAINT `sesiones_asistencia_ibfk_2` FOREIGN KEY (`id_trimestre`) REFERENCES `trimestres` (`id`)
+%%   PRIMARY KEY (`id`),
+%%   KEY `id_anual` (`id_anual`),
+%%   KEY `id_actor` (`id_actor`),
+%%   CONSTRAINT `anuales_historial_ibfk_1` FOREIGN KEY (`id_anual`) REFERENCES `resultados_anuales` (`id`),
+%%   CONSTRAINT `anuales_historial_ibfk_2` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`)
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `id_sesion` (`id_sesion`,`id_matricula`),
+%%   KEY `id_matricula` (`id_matricula`),
+%%   CONSTRAINT `asistencias_clase_ibfk_1` FOREIGN KEY (`id_sesion`) REFERENCES `sesiones_asistencia` (`id`),
+%%   CONSTRAINT `asistencias_clase_ibfk_2` FOREIGN KEY (`id_matricula`) REFERENCES `matriculas` (`id`),
+%%   CONSTRAINT `asistencias_clase_chk_1` CHECK ((`estado` in (_utf8mb4'PRESENTE',_utf8mb4'TARDANZA',_utf8mb4'AUSENTE',_utf8mb4'JUSTIFICADO',_utf8mb4'PENDIENTE'))),
+%%   CONSTRAINT `asistencias_clase_chk_2` CHECK (((`estado` <> _utf8mb4'JUSTIFICADO') or (char_length(trim(`motivo`)) >= 5)))
+%%   PRIMARY KEY (`id`),
+%%   KEY `id_nota` (`id_nota`),
+%%   KEY `id_actor` (`id_actor`),
+%%   CONSTRAINT `notas_historial_ibfk_1` FOREIGN KEY (`id_nota`) REFERENCES `notas_academicas` (`id`),
+%%   CONSTRAINT `notas_historial_ibfk_2` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`)
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `id_anual` (`id_anual`),
+%%   KEY `id_politica` (`id_politica`),
+%%   KEY `id_director` (`id_director`),
+%%   KEY `id_docente` (`id_docente`),
+%%   CONSTRAINT `recuperaciones_anuales_ibfk_1` FOREIGN KEY (`id_anual`) REFERENCES `resultados_anuales` (`id`),
+%%   CONSTRAINT `recuperaciones_anuales_ibfk_2` FOREIGN KEY (`id_politica`) REFERENCES `politicas_recuperacion` (`id`),
+%%   CONSTRAINT `recuperaciones_anuales_ibfk_3` FOREIGN KEY (`id_director`) REFERENCES `usuarios` (`id`),
+%%   CONSTRAINT `recuperaciones_anuales_ibfk_4` FOREIGN KEY (`id_docente`) REFERENCES `usuarios` (`id`),
+%%   CONSTRAINT `recuperaciones_anuales_chk_1` CHECK (((`nota` is null) or (`nota` between 0 and 20))),
+%%   CONSTRAINT `recuperaciones_anuales_chk_2` CHECK (((`propuesta` is null) or (`propuesta` between 0 and 20))),
+%%   CONSTRAINT `recuperaciones_anuales_chk_3` CHECK ((`estado` in (_utf8mb4'AUTORIZADA',_utf8mb4'PRESENTADA',_utf8mb4'APROBADA',_utf8mb4'RECHAZADA',_utf8mb4'REVISION')))
+%%   PRIMARY KEY (`id`),
+%%   KEY `id_resultado` (`id_resultado`),
+%%   KEY `id_actor` (`id_actor`),
+%%   CONSTRAINT `resultados_historial_ibfk_1` FOREIGN KEY (`id_resultado`) REFERENCES `resultados_trimestrales` (`id`),
+%%   CONSTRAINT `resultados_historial_ibfk_2` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`)
+%%   `cierre_pendiente` int GENERATED ALWAYS AS (if(((`tipo` = _utf8mb4'CIERRE') and (`estado` = _utf8mb4'PENDIENTE')),`id_acta`,NULL)) STORED,
+%%   `nota_pendiente` int GENERATED ALWAYS AS (if(((`tipo` = _utf8mb4'CORRECCION') and (`estado` = _utf8mb4'PENDIENTE')),`id_nota`,NULL)) STORED,
+%%   PRIMARY KEY (`id`),
+%%   UNIQUE KEY `cierre_pendiente` (`cierre_pendiente`),
+%%   UNIQUE KEY `nota_pendiente` (`nota_pendiente`),
+%%   KEY `id_acta` (`id_acta`),
+%%   KEY `id_nota` (`id_nota`),
+%%   KEY `id_solicitante` (`id_solicitante`),
+%%   KEY `id_resolutor` (`id_resolutor`),
+%%   CONSTRAINT `solicitudes_academicas_ibfk_1` FOREIGN KEY (`id_acta`) REFERENCES `actas` (`id`),
+%%   CONSTRAINT `solicitudes_academicas_ibfk_2` FOREIGN KEY (`id_nota`) REFERENCES `notas_academicas` (`id`),
+%%   CONSTRAINT `solicitudes_academicas_ibfk_3` FOREIGN KEY (`id_solicitante`) REFERENCES `usuarios` (`id`),
+%%   CONSTRAINT `solicitudes_academicas_ibfk_4` FOREIGN KEY (`id_resolutor`) REFERENCES `usuarios` (`id`),
+%%   CONSTRAINT `solicitudes_academicas_chk_1` CHECK ((`tipo` in (_utf8mb4'CIERRE',_utf8mb4'CORRECCION'))),
+%%   CONSTRAINT `solicitudes_academicas_chk_2` CHECK ((`estado` in (_utf8mb4'PENDIENTE',_utf8mb4'APROBADA',_utf8mb4'RECHAZADA',_utf8mb4'RETIRADA'))),
+%%   CONSTRAINT `solicitudes_academicas_chk_3` CHECK (((`tipo` = _utf8mb4'CIERRE') or ((`id_nota` is not null) and (`anterior` between 0 and 20) and (`propuesta` between 0 and 20))))
+%%   PRIMARY KEY (`id`),
+%%   KEY `id_asistencia` (`id_asistencia`),
+%%   KEY `id_actor` (`id_actor`),
+%%   CONSTRAINT `asistencias_historial_ibfk_1` FOREIGN KEY (`id_asistencia`) REFERENCES `asistencias_clase` (`id`),
+%%   CONSTRAINT `asistencias_historial_ibfk_2` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`)
+%%   PRIMARY KEY (`id`),
+%%   KEY `id_recuperacion` (`id_recuperacion`),
+%%   KEY `id_actor` (`id_actor`),
+%%   CONSTRAINT `recuperaciones_historial_ibfk_1` FOREIGN KEY (`id_recuperacion`) REFERENCES `recuperaciones_anuales` (`id`),
+%%   CONSTRAINT `recuperaciones_historial_ibfk_2` FOREIGN KEY (`id_actor`) REFERENCES `usuarios` (`id`)
+    ofertas_academicas ||--o{ actas : "id_oferta"
+    trimestres ||--o{ actas : "id_trimestre"
+    rubricas ||--o{ actas : "id_rubrica"
+    resultados_anuales ||--o{ anuales_historial : "id_anual"
+    usuarios ||--o{ anuales_historial : "id_actor"
+    evaluaciones_academicas ||--o| anulaciones_evaluaciones : "id_evaluacion"
+    usuarios ||--o{ anulaciones_evaluaciones : "id_solicitante"
+    usuarios o|--o{ anulaciones_evaluaciones : "id_director"
+    personas ||--o| apoderados : "id_persona"
+    ofertas_academicas ||--o{ asignaciones_docentes : "id_oferta"
+    docentes ||--o{ asignaciones_docentes : "id_docente"
+    sesiones_asistencia ||--o{ asistencias_clase : "id_sesion"
+    matriculas ||--o{ asistencias_clase : "id_matricula"
+    asistencias_clase ||--o{ asistencias_historial : "id_asistencia"
+    usuarios ||--o{ asistencias_historial : "id_actor"
+    usuarios o|--o{ auditoria_eventos : "id_actor"
+    estudiantes ||--o{ autorizaciones_cupo : "id_estudiante"
+    secciones ||--o{ autorizaciones_cupo : "id_seccion"
+    usuarios ||--o{ autorizaciones_cupo : "id_director"
+    anios_escolares ||--o| cierres_anuales : "id_anio"
+    usuarios ||--o{ cierres_anuales : "id_actor"
+    grados o|--o{ comunicados : "id_grado"
+    secciones o|--o{ comunicados : "id_seccion"
+    usuarios ||--o{ comunicados : "id_actor"
+    comunicados_versiones ||--o{ comunicados_lecturas : "id_comunicado, version"
+    usuarios ||--o{ comunicados_lecturas : "id_usuario"
+    comunicados ||--o{ comunicados_versiones : "id_comunicado"
+    usuarios ||--o{ comunicados_versiones : "id_actor"
+    rubricas ||--o{ configuracion_operativa : "id_rubrica"
+    politicas_recuperacion o|--o{ configuracion_operativa : "id_politica"
+    personas ||--o| docentes : "id_persona"
+    usuarios ||--o| docentes : "id_usuario"
+    estudiantes ||--o{ estudiante_apoderado : "id_estudiante"
+    apoderados ||--o{ estudiante_apoderado : "id_apoderado"
+    personas ||--o| estudiantes : "id_persona"
+    usuarios ||--o| estudiantes : "id_usuario"
+    actas ||--o{ evaluaciones_academicas : "id_acta"
+    anios_escolares ||--o{ eventos_academicos : "id_anio"
+    actas o|--o{ eventos_academicos : "id_acta"
+    evaluaciones_academicas o|--o{ eventos_academicos : "id_evaluacion"
+    matriculas o|--o{ eventos_academicos : "id_matricula"
+    usuarios ||--o{ eventos_academicos : "id_actor"
+    matriculas ||--o{ historial_secciones : "id_matricula, id_anio"
+    secciones ||--o{ historial_secciones : "id_seccion, id_anio"
+    usuarios ||--o{ historial_secciones : "id_actor"
+    autorizaciones_cupo o|--o{ historial_secciones : "id_autorizacion_cupo"
+    asignaciones_docentes ||--o{ horarios_clase : "id_asignacion"
+    aulas ||--o{ horarios_clase : "id_aula"
+    anios_escolares o|--o{ institucion : "id_anio_activo"
+    estudiantes ||--o{ matriculas : "id_estudiante"
+    anios_escolares ||--o{ matriculas : "id_anio"
+    estudiante_apoderado ||--o{ matriculas : "id_estudiante, id_apoderado_principal"
+    evaluaciones_academicas ||--o{ notas_academicas : "id_evaluacion"
+    matriculas ||--o{ notas_academicas : "id_matricula"
+    notas_academicas ||--o{ notas_historial : "id_nota"
+    usuarios ||--o{ notas_historial : "id_actor"
+    secciones ||--o{ ofertas_academicas : "id_seccion"
+    cursos ||--o{ ofertas_academicas : "id_curso"
+    usuarios ||--o{ politicas_recuperacion : "id_actor"
+    resultados_anuales ||--o| recuperaciones_anuales : "id_anual"
+    politicas_recuperacion ||--o{ recuperaciones_anuales : "id_politica"
+    usuarios ||--o{ recuperaciones_anuales : "id_director"
+    usuarios o|--o{ recuperaciones_anuales : "id_docente"
+    recuperaciones_anuales ||--o{ recuperaciones_historial : "id_recuperacion"
+    usuarios ||--o{ recuperaciones_historial : "id_actor"
+    matriculas ||--o{ resultados_anuales : "id_matricula"
+    cursos ||--o{ resultados_anuales : "id_curso"
+    resultados_trimestrales ||--o{ resultados_historial : "id_resultado"
+    usuarios ||--o{ resultados_historial : "id_actor"
+    actas ||--o{ resultados_trimestrales : "id_acta"
+    matriculas ||--o{ resultados_trimestrales : "id_matricula"
+    actas ||--o| revisiones_actas : "id_acta"
+    usuarios ||--o{ revisiones_actas : "id_actor"
+    usuarios o|--o{ rubricas : "id_actor"
+    anios_escolares ||--o{ secciones : "id_anio"
+    grados ||--o{ secciones : "id_grado"
+    aulas ||--o{ secciones : "id_aula"
+    horarios_clase ||--o{ sesiones_asistencia : "id_horario"
+    trimestres ||--o{ sesiones_asistencia : "id_trimestre"
+    actas ||--o{ solicitudes_academicas : "id_acta"
+    notas_academicas o|--o{ solicitudes_academicas : "id_nota"
+    usuarios ||--o{ solicitudes_academicas : "id_solicitante"
+    usuarios o|--o{ solicitudes_academicas : "id_resolutor"
+    anios_escolares ||--o{ trimestres : "id_anio"
+    secciones ||--o{ tutorias : "id_seccion"
+    docentes ||--o{ tutorias : "id_docente"
+    personas o|--o| usuarios : "id_persona"
+    roles ||--o{ usuarios : "id_rol"

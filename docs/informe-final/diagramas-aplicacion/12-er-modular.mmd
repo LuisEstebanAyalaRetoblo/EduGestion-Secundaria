@@ -1,0 +1,18 @@
+flowchart TB
+  identidad["IDENTIDAD Y CONTROL · 8 tablas<br/>schema_migrations · roles<br/>personas · usuarios<br/>estudiantes · docentes<br/>auditoria_eventos · auth_intentos"]
+  nucleo["NÚCLEO ACADÉMICO · 14 tablas<br/>anios_escolares · trimestres<br/>grados · aulas<br/>secciones · cursos<br/>ofertas_academicas · apoderados<br/>estudiante_apoderado · matriculas<br/>autorizaciones_cupo · historial_secciones<br/>asignaciones_docentes · tutorias"]
+  evaluacion["EVALUACIÓN Y RECUPERACIÓN · 15 tablas<br/>rubricas · politicas_recuperacion<br/>configuracion_operativa · actas<br/>evaluaciones_academicas · notas_academicas<br/>notas_historial · solicitudes_academicas<br/>resultados_trimestrales · resultados_historial<br/>resultados_anuales · anuales_historial<br/>recuperaciones_anuales · recuperaciones_historial<br/>revisiones_actas"]
+  asistencia["HORARIOS Y ASISTENCIA · 4 tablas<br/>horarios_clase · sesiones_asistencia<br/>asistencias_clase · asistencias_historial"]
+  ciclo["CICLO EXTRAORDINARIO · 3 tablas<br/>cierres_anuales · anulaciones_evaluaciones<br/>eventos_academicos"]
+  portal["PORTAL INSTITUCIONAL · 4 tablas<br/>institucion · comunicados<br/>comunicados_versiones · comunicados_lecturas"]
+  evaluacion -->|"6 FK"| nucleo
+  evaluacion -->|"11 FK"| identidad
+  ciclo -->|"3 FK"| evaluacion
+  ciclo -->|"4 FK"| identidad
+  nucleo -->|"8 FK"| identidad
+  asistencia -->|"4 FK"| nucleo
+  asistencia -->|"1 FK"| identidad
+  ciclo -->|"3 FK"| nucleo
+  portal -->|"3 FK"| nucleo
+  portal -->|"3 FK"| identidad
+  classDef default fill:#ffffff,stroke:#34495e,color:#17202a,stroke-width:1px;

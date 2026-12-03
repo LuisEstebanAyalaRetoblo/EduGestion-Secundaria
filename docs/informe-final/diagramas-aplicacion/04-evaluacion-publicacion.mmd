@@ -1,0 +1,10 @@
+flowchart TB
+ A["Docente autorizado: abrir acta<br/>y conservar versión de rúbrica"] --> B["Crear evaluaciones;<br/>registrar notas o pendientes"]
+ B --> C{"¿Publicar notas?"}
+ C -->|No| D["Conservar borradores privados"]
+ C -->|Sí| E["Marcar notas para publicar"]
+ D --> F["Guardar con historial<br/>y auditoría transaccional"]
+ E --> F
+ F --> G["Estudiante: notas publicadas;<br/>simulación con Promedios sin guardar"]
+ F --> H["Anulación: docente solicita,<br/>Director resuelve sin borrar notas"]
+  classDef default fill:#ffffff,stroke:#34495e,color:#17202a,stroke-width:1px;

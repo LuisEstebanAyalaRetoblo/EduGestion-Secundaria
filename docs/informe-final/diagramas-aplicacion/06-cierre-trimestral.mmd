@@ -1,0 +1,9 @@
+flowchart TB
+ A["Docente: solicitar cierre"] --> B["Validar categorías, alumnado<br/>y notas publicadas completas"]
+ B --> C["Acta SOLICITADO:<br/>congelar modificaciones"]
+ C --> D{"¿Director aprueba?"}
+ D -->|No| E["Motivar rechazo;<br/>acta vuelve a ABIERTO"]
+ D -->|Sí| F["Cerrar; oficiales e historial;<br/>anual al reunir tres trimestres"]
+ F --> G["Corrección posterior:<br/>solicitud docente y resolución"]
+ G --> H["Si aprueba: verificar nota previa,<br/>recalcular y revisar recuperación"]
+  classDef default fill:#ffffff,stroke:#34495e,color:#17202a,stroke-width:1px;

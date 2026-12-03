@@ -1,0 +1,45 @@
+classDiagram
+  direction TB
+  class ITServlet
+  class ITService {
+    +consultar()
+    +ejecutar()
+  }
+  class PerfilServlet {
+    +doGet()
+    +doPost()
+  }
+  class PerfilService {
+    +propio()
+    +guardarContacto()
+    +guardarIT()
+  }
+  class ConfirmacionIdentidad
+  class FormulariosPersona {
+    ~error()
+  }
+  class ValidacionCampo {
+    +getCampo()
+  }
+  class PersonaInput
+  class Documentos {
+    +paises()
+  }
+  class EliminarUsuario
+  class IdentityDao
+  class AcademicoDao
+  class AuditDao
+  ITServlet --> ITService : administra cuentas
+  ITServlet ..> FormulariosPersona
+  ITService ..> PerfilService : delega edicion personal
+  ITService ..> EliminarUsuario : eliminacion protegida
+  PerfilServlet --> PerfilService : perfil propio
+  PerfilServlet ..> FormulariosPersona
+  PerfilService --> IdentityDao
+  PerfilService --> AcademicoDao
+  PerfilService --> AuditDao
+  PerfilService ..> PersonaInput
+  PerfilService ..> ConfirmacionIdentidad
+  PerfilService ..> ValidacionCampo
+  FormulariosPersona ..> ValidacionCampo
+  PersonaInput ..> Documentos

@@ -1,0 +1,26 @@
+erDiagram
+    direction TB
+    horarios_clase {
+        int id PK
+        int id_asignacion FK
+        int id_aula FK
+    }
+    sesiones_asistencia {
+        int id PK
+        int id_horario FK
+        int id_trimestre FK
+    }
+    asistencias_clase {
+        int id PK
+        int id_sesion FK
+        int id_matricula FK
+        varchar(12) estado
+    }
+    asistencias_historial {
+        bigint id PK
+        int id_asistencia FK
+        int id_actor FK
+    }
+    sesiones_asistencia ||--o{ asistencias_clase : "id_sesion"
+    asistencias_clase ||--o{ asistencias_historial : "id_asistencia"
+    horarios_clase ||--o{ sesiones_asistencia : "id_horario"

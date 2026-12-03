@@ -1,0 +1,22 @@
+erDiagram
+    direction TB
+    cierres_anuales {
+        int id_anio PK,FK
+        tinyint(1) cerrado
+        int id_actor FK
+    }
+    anulaciones_evaluaciones {
+        int id PK
+        int id_evaluacion FK,UK
+        varchar(12) estado
+        int id_solicitante FK
+        int id_director FK
+    }
+    eventos_academicos {
+        bigint id PK
+        int id_anio FK
+        int id_acta FK
+        int id_evaluacion FK
+        int id_matricula FK
+        int id_actor FK
+    }

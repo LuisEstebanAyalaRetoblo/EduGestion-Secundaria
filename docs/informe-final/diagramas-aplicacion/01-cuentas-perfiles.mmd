@@ -1,0 +1,12 @@
+flowchart TB
+ A["IT: crear o seleccionar cuenta"] --> B["Editar identidad y contacto"]
+ B --> C{"¿Corrige identidad?"}
+ C -->|Sí| D["Sin escritura: solicitar motivo<br/>y contraseña actual"]
+ C -->|No| E["Validar bajo bloqueo:<br/>permisos, formatos y duplicados"]
+ D --> E
+ E --> F{"¿Validación correcta?"}
+ F -->|Sí| G["Guardar ficha y auditoría<br/>en una transacción"]
+ F -->|No| H["Revertir; conservar entradas<br/>permitidas y mostrar errores"]
+ P["Titular: Mi perfil"] --> Q["Identidad de lectura;<br/>solo contacto propio editable"]
+ Q --> E
+  classDef default fill:#ffffff,stroke:#34495e,color:#17202a,stroke-width:1px;

@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-02",
+  "google_docs_modified": false,
+  "figures": [
+    {
+      "name": "infraestructura-publicacion",
+      "png": "png/infraestructura-publicacion.png",
+      "source": "infraestructura-publicacion.mmd",
+      "svg": "png/infraestructura-publicacion.svg",
+      "width_px": 2868,
+      "height_px": 2979,
+      "png_sha256": "ddc814cc70645975b44f2652a9b0f1d316b7d1a9540fb27ce9dcf7d45d19ae3c",
+      "source_sha256": "ffa9e380acb9c0eeb20a7ac18e410225f58fae209133c4a88e116ce6449ff88c",
+      "visual_review": "completed",
+      "background": "white",
+      "render_scale": 3
+    },
+    {
+      "name": "autenticacion-totp",
+      "png": "png/autenticacion-totp.png",
+      "source": "autenticacion-totp.mmd",
+      "svg": "png/autenticacion-totp.svg",
+      "width_px": 3309,
+      "height_px": 3507,
+      "png_sha256": "1a4221cdd857deac1fe06cb4e743badce73fb024e65f8d0c6edc8c743beb24c5",
+      "source_sha256": "9b1e2eed092ad5fc95e701d6f5409b6e452015e12c536b5a808d4724c49e1326",
+      "visual_review": "completed",
+      "background": "white",
+      "render_scale": 3
+    }
+  ]
+}

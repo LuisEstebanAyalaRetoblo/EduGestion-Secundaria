@@ -1,0 +1,10 @@
+flowchart TB
+ A["Director: oferta y docente"] --> B{"¿Reemplaza responsable?"}
+ B -->|Sí| C["Exigir motivo y confirmación;<br/>sin horarios activos del anterior"]
+ B -->|No| D["Registrar responsable<br/>vigente único con historial"]
+ C --> D
+ D --> E["Definir aula, día y bloque"]
+ E --> F{"¿Horario válido?"}
+ F -->|No| G["Rechazar horario"]
+ F -->|Sí| H["Guardar horario y auditoría;<br/>docente consulta su horario"]
+  classDef default fill:#ffffff,stroke:#34495e,color:#17202a,stroke-width:1px;

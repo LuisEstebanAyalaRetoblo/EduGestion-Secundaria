@@ -1,0 +1,47 @@
+erDiagram
+    direction TB
+    resultados_trimestrales {
+        int id PK
+        int id_acta FK
+        int id_matricula FK
+    }
+    resultados_historial {
+        bigint id PK
+        int id_resultado FK
+        int id_actor FK
+    }
+    resultados_anuales {
+        int id PK
+        int id_matricula FK
+        int id_curso FK
+        decimal(4,2) promedio
+        tinyint definitiva
+    }
+    anuales_historial {
+        bigint id PK
+        int id_anual FK
+        decimal(4,2) promedio
+        tinyint original
+        tinyint definitiva
+        int id_actor FK
+    }
+    recuperaciones_anuales {
+        int id PK
+        int id_anual FK,UK
+        int id_politica FK
+        decimal(4,2) nota
+        varchar(20) estado
+        int id_director FK
+        int id_docente FK
+    }
+    recuperaciones_historial {
+        bigint id PK
+        int id_recuperacion FK
+        decimal(4,2) nota
+        varchar(20) estado
+        int id_actor FK
+    }
+    resultados_anuales ||--o{ anuales_historial : "id_anual"
+    resultados_anuales ||--o| recuperaciones_anuales : "id_anual"
+    recuperaciones_anuales ||--o{ recuperaciones_historial : "id_recuperacion"
+    resultados_trimestrales ||--o{ resultados_historial : "id_resultado"

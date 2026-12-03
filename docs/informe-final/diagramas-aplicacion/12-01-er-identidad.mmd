@@ -1,0 +1,44 @@
+erDiagram
+    direction LR
+    schema_migrations {
+        int version PK
+    }
+    roles {
+        int id PK
+        varchar(20) codigo UK
+    }
+    personas {
+        int id PK
+    }
+    usuarios {
+        int id PK
+        int id_persona FK,UK
+        int id_rol FK
+        varchar(40) usuario UK
+    }
+    estudiantes {
+        int id PK
+        int id_persona FK,UK
+        int id_usuario FK,UK
+        varchar(30) codigo UK
+    }
+    docentes {
+        int id PK
+        int id_persona FK,UK
+        int id_usuario FK,UK
+        varchar(30) codigo UK
+    }
+    auditoria_eventos {
+        bigint id PK
+        int id_actor FK
+    }
+    auth_intentos {
+        char(64) clave PK
+    }
+    usuarios o|--o{ auditoria_eventos : "id_actor"
+    personas ||--o| docentes : "id_persona"
+    usuarios ||--o| docentes : "id_usuario"
+    personas ||--o| estudiantes : "id_persona"
+    usuarios ||--o| estudiantes : "id_usuario"
+    personas o|--o| usuarios : "id_persona"
+    roles ||--o{ usuarios : "id_rol"

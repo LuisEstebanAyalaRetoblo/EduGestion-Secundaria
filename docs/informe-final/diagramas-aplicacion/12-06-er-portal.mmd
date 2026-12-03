@@ -1,0 +1,27 @@
+erDiagram
+    direction TB
+    institucion {
+        tinyint id PK
+        int id_anio_activo FK
+    }
+    comunicados {
+        int id PK
+        varchar(12) estado
+        tinyint id_grado FK
+        int id_seccion FK
+        int version
+        int id_actor FK
+    }
+    comunicados_versiones {
+        int id_comunicado PK,FK
+        int version PK
+        varchar(12) estado
+        int id_actor FK
+    }
+    comunicados_lecturas {
+        int id_comunicado PK,FK
+        int version PK,FK
+        int id_usuario PK,FK
+    }
+    comunicados_versiones ||--o{ comunicados_lecturas : "id_comunicado, version"
+    comunicados ||--o{ comunicados_versiones : "id_comunicado"

@@ -1,0 +1,11 @@
+{
+  "commit": "5396ea2",
+  "tables": 48,
+  "columns": 316,
+  "foreign_keys": 88,
+  "er_attribute_differences": [],
+  "er_cardinality_differences": [],
+  "java_files_with_matching_top_level_declaration": 68,
+  "institutional_files": 36,
+  "sha256_schema": "efdfe4d0ae36846b3779d81745c753ba542e8cec3d8ddd65c98e1f3bba4e34df"
+}

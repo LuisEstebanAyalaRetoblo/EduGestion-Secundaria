@@ -1,0 +1,36 @@
+erDiagram
+    direction TB
+    apoderados {
+        int id PK
+        int id_persona FK,UK
+    }
+    estudiante_apoderado {
+        int id_estudiante PK,FK
+        int id_apoderado PK,FK
+    }
+    matriculas {
+        int id PK
+        int id_estudiante FK
+        int id_anio FK
+        int id_apoderado_principal FK
+        varchar(15) estado
+    }
+    autorizaciones_cupo {
+        int id PK
+        int id_estudiante FK
+        int id_seccion FK
+        int id_director FK
+    }
+    historial_secciones {
+        int id PK
+        int id_matricula FK
+        int id_anio FK
+        int id_seccion FK
+        int id_actor FK
+        int id_autorizacion_cupo FK
+        int matricula_vigente UK
+    }
+    apoderados ||--o{ estudiante_apoderado : "id_apoderado"
+    matriculas ||--o{ historial_secciones : "id_matricula, id_anio"
+    autorizaciones_cupo o|--o{ historial_secciones : "id_autorizacion_cupo"
+    estudiante_apoderado ||--o{ matriculas : "id_estudiante, id_apoderado_principal"

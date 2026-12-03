@@ -1,0 +1,266 @@
+{
+  "motor": "Mermaid 11.17.2; Chrome headless aislado",
+  "fuentes_editables": "../*.mmd",
+  "archivos": [
+    {
+      "archivo": "01-cuentas-perfiles.png",
+      "ancho_px": 2142,
+      "alto_px": 2961,
+      "densidad_ppp": 300,
+      "fondo_esquina": [
+        255,
+        255,
+        255
+      ],
+      "sha256_png": "ead303d2cca8370df93e5882854d983de29c35577bf402a66ea1d300db11c230",
+      "sha256_fuente": "b2b740081494d0a62857e2349542f6e33c3c7011c6001496a0875e285e055fa5"
+    },
+    {
+      "archivo": "02-matricula-capacidad.png",
+      "ancho_px": 2010,
+      "alto_px": 3588,
+      "densidad_ppp": 300,
+      "fondo_esquina": [
+        255,
+        255,
+        255
+      ],
+      "sha256_png": "a9da24c3d048b20548f051b008981c1a3380e4e7afe1527e8a748bd484cedf87",
+      "sha256_fuente": "aa4a4687d1a909fafcd2cf4c075ac5b38aaae0ba8acd758d480c896ec8d8583c"
+    },
+    {
+      "archivo": "03-asignacion-horarios.png",
+      "ancho_px": 1584,
+      "alto_px": 3012,
+      "densidad_ppp": 300,
+      "fondo_esquina": [
+        255,
+        255,
+        255
+      ],
+      "sha256_png": "9fc63c637b913bbf6357e3f3c04766c9f3df87fcb856f0c201b94a813a8afade",
+      "sha256_fuente": "ecbc9aa1e6f438a69106b0bc45ca74b2629d575cb31370eb43793d66124c09ad"
+    },
+    {
+      "archivo": "04-evaluacion-publicacion.png",
+      "ancho_px": 2205,
+      "alto_px": 2262,
+      "densidad_ppp": 300,
+      "fondo_esquina": [
+        255,
+        255,
+        255
+      ],
+      "sha256_png": "2251dc7d1943caf6a5a1d972c0c2186bb90cf8ea0be3898ef32d2b2dc3455314",
+      "sha256_fuente": "16c33785a48d6100a99a4de71d9a5d212e12cc822779315b1b8fbe60b2566b61"
+    },
+    {
+      "archivo": "05-asistencia.png",
+      "ancho_px": 1659,
+      "alto_px": 2448,
+      "densidad_ppp": 300,
+      "fondo_esquina": [
+        255,
+        255,
+        255
+      ],
+      "sha256_png": "a62bf192174c56a5ab2ab6ee3a7ee95ed2b763bdd6f25ea84cf3b8698756382b",
+      "sha256_fuente": "e091e634232df7557dca24c7a77f5bd73646f05abe475e67274a16852c5dd4aa"
+    },
+    {
+      "archivo": "06-cierre-trimestral.png",
+      "ancho_px": 1812,
+      "alto_px": 2526,
+      "densidad_ppp": 300,
+      "fondo_esquina": [
+        255,
+        255,
+        255
+      ],
+      "sha256_png": "495ccd73ad80dc72b5f8f61226de8edf5320be17eb849e999c328efca8aa3cec",
+      "sha256_fuente": "9de55c6fa94ed67899e41ad4cc62a880a64279de0451f7cf4f59814ce3ecced4"
+    },
+    {
+      "archivo": "07-recuperacion-anual.png",
+      "ancho_px": 1968,
+      "alto_px": 3105,
+      "densidad_ppp": 300,
+      "fondo_esquina": [
+        255,
+        255,
+        255
+      ],
+      "sha256_png": "10750e967852df74f58e9b96b27df19678924f328b4251ebbc6cb302c8d839fd",
+      "sha256_fuente": "3027c5cc71c109af616221fe46515c6d79de16bbad30029dfae5b121d271d326"
+    },
+    {
+      "archivo": "08-cierre-anual.png",
+      "ancho_px": 1956,
+      "alto_px": 2952,
+      "densidad_ppp": 300,
+      "fondo_esquina": [
+        255,
+        255,
+        255
+      ],
+      "sha256_png": "e6fe7c0e0f72d43b9f52d084c6a40e34f12ca5f9af905fc2272e95ae623fd6b3",
+      "sha256_fuente": "fd109d03bd76d4aadc421256eb13f24227266a3ec2c6da0afbb710f95e4d1442"
+    },
+    {
+      "archivo": "09-clases-perfiles.png",
+      "ancho_px": 3831,
+      "alto_px": 2952,
+      "densidad_ppp": 300,
+      "fondo_esquina": [
+        255,
+        255,
+        255
+      ],
+      "sha256_png": "8c8fa3707bc26f2b391d7fe22883b44ee1543bd87a7660e9476681995080a331",
+      "sha256_fuente": "f211a27eda52e05573fa2aac1e7ca5ace12299f9ac025d9784ce039cba69bf5b"
+    },
+    {
+      "archivo": "10-arquitectura-aplicacion.png",
+      "ancho_px": 3027,
+      "alto_px": 2640,
+      "densidad_ppp": 300,
+      "fondo_esquina": [
+        255,
+        255,
+        255
+      ],
+      "sha256_png": "13e43f7dffb6a2c6c400227dad70727ae7041086c7ff6ddc96d10a2859ca5df6",
+      "sha256_fuente": "e450d791624daaf01c2e22165b2c651d05b5c940208f15617f6c3b80d0ab6836"
+    },
+    {
+      "archivo": "11-er-completo.png",
+      "ancho_px": 16672,
+      "alto_px": 7366,
+      "densidad_ppp": 300,
+      "fondo_esquina": [
+        255,
+        255,
+        255
+      ],
+      "sha256_png": "424b372fbf43e591917bb10181d307c93bc659c4df52b867056f9f598b5e04da",
+      "sha256_fuente": "9d6e8a485f2c1381ba2200ec64e0b974c8ee6fcb8782953700c22b9dfe356839"
+    },
+    {
+      "archivo": "12-01-er-identidad.png",
+      "ancho_px": 3372,
+      "alto_px": 1785,
+      "densidad_ppp": 300,
+      "fondo_esquina": [
+        255,
+        255,
+        255
+      ],
+      "sha256_png": "3b1e36222148b0509d9df22047a9d1b78fde533888b576fcc0c4b156f41d2f72",
+      "sha256_fuente": "2d0707d29f42b445fbf94515974ab03d76ce23d95ed291112357507920eebf99"
+    },
+    {
+      "archivo": "12-02a-er-organizacion.png",
+      "ancho_px": 2757,
+      "alto_px": 2784,
+      "densidad_ppp": 300,
+      "fondo_esquina": [
+        255,
+        255,
+        255
+      ],
+      "sha256_png": "a8867c9f4716c3411527f01298332656579366c461875ad7bb2a5cb92c02a606",
+      "sha256_fuente": "4c032c0ebf8969aad58d6c64b4c6d03ac778d9caee43142ee7f2aa1fd8e9ae34"
+    },
+    {
+      "archivo": "12-02b-er-matricula.png",
+      "ancho_px": 2031,
+      "alto_px": 2844,
+      "densidad_ppp": 300,
+      "fondo_esquina": [
+        255,
+        255,
+        255
+      ],
+      "sha256_png": "9010f78a0c65d35ce5d1a41489701981778e8ae385a93e9029239bf957999a83",
+      "sha256_fuente": "7937771ec013a518eb1b1d9199de888842c668bb1422b80eccc6a5d5f4a33a7b"
+    },
+    {
+      "archivo": "12-03a-er-evaluacion.png",
+      "ancho_px": 2595,
+      "alto_px": 3672,
+      "densidad_ppp": 300,
+      "fondo_esquina": [
+        255,
+        255,
+        255
+      ],
+      "sha256_png": "a4d73175e95df6614111ee8a7f45b8842ce850590c65d4f4177d329ec4a2d41f",
+      "sha256_fuente": "3dd2a978c9e6ea7e2eaac73a106be6641fd4092c21831c4076b57dbb11cc22ba"
+    },
+    {
+      "archivo": "12-03b-er-resultados.png",
+      "ancho_px": 2793,
+      "alto_px": 2622,
+      "densidad_ppp": 300,
+      "fondo_esquina": [
+        255,
+        255,
+        255
+      ],
+      "sha256_png": "97efd12df3a45441faf903cc5afd0cee948caf215a1377e154438c4d77fc7aa2",
+      "sha256_fuente": "632da81ed6e5befa08372eaf37f0cf4bafd7dd2cb64ce23a87b58eca5e2fdd17"
+    },
+    {
+      "archivo": "12-04-er-asistencia.png",
+      "ancho_px": 1038,
+      "alto_px": 2475,
+      "densidad_ppp": 300,
+      "fondo_esquina": [
+        255,
+        255,
+        255
+      ],
+      "sha256_png": "04c49f58a17ce3489709d1c6d3648a31809bb0144488e279e83365af71c13d68",
+      "sha256_fuente": "87a662386f6c613a7c58893afae41bd3ea6d3de7625869c1dd866f52a2ac559f"
+    },
+    {
+      "archivo": "12-05-er-ciclo.png",
+      "ancho_px": 2799,
+      "alto_px": 954,
+      "densidad_ppp": 300,
+      "fondo_esquina": [
+        255,
+        255,
+        255
+      ],
+      "sha256_png": "3b029de0e04eaa53a65a353b8f0e79ef1919472d8d6aa9e84741d8829da0799b",
+      "sha256_fuente": "9a79261e75ec0116b2e0a6f549521a536733b60495cb15a5e557f2b2b5486cdc"
+    },
+    {
+      "archivo": "12-06-er-portal.png",
+      "ancho_px": 1929,
+      "alto_px": 2208,
+      "densidad_ppp": 300,
+      "fondo_esquina": [
+        255,
+        255,
+        255
+      ],
+      "sha256_png": "cd88fcf32bcd26de6fe213f6121c94cfd76911a05a2cdd035ea3723d9f30f9c9",
+      "sha256_fuente": "0f2db243f125af65d69e8bf14c1716f6bbf20d03242511ce09c21bab983aabf1"
+    },
+    {
+      "archivo": "12-er-modular.png",
+      "ancho_px": 4140,
+      "alto_px": 3615,
+      "densidad_ppp": 300,
+      "fondo_esquina": [
+        255,
+        255,
+        255
+      ],
+      "sha256_png": "0d6f7131c0c195e5ba11975af58c7400ca3250df8187bde69c7a8a8512cf6031",
+      "sha256_fuente": "40b8f550014c5651342ba03b4abeb6d20bff5d60e7d2212d3af15336a17695a6"
+    }
+  ]
+}
