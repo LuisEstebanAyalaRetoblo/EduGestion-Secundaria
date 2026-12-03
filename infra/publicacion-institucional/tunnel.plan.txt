@@ -1,0 +1,22 @@
+PLAN PREPARADO — NO ACTIVADO. Esperar autorización expresa del usuario.
+Estado y resultados vigentes en INFORME.md.
+
+Origen exclusivo: http://127.0.0.1:18080
+Métricas: 127.0.0.1:18081
+Token: archivo privado existente ~/.config/edugestion/proxy.properties.
+No copiar su valor a este plan ni pasarlo a cloudflared.
+
+Terminal 1, proxy local con token y preflight backend obligatorios:
+sh infra/publicacion-institucional/control.sh proxy
+
+Terminal 2, únicamente tras autorización y resolución de pendientes:
+sh infra/publicacion-institucional/control.sh start --autorizar-publicacion --allowed-mail compañero@universidad.edu
+
+Añadir --allowed-mail por cada compañero. Sin comodines por defecto.
+El lanzador usa configuración temporal exclusiva vacía, sin tocar ~/.cloudflared,
+el túnel del puerto 3004 ni sus credenciales.
+URL vigente en salida de cloudflared; cambia al reiniciar Quick Tunnel.
+Ctrl-C en cada terminal detiene solo sus propios procesos.
+No hay inicio automático ni procesos propios activos tras las pruebas.
+Pendientes: pruebas con cuentas/sesiones reales, correos, coordinación de datos
+y autorización externa. El flag del comando no reemplaza esa autorización.
